@@ -1,0 +1,50 @@
+{
+  "word": "terminal",
+  "phonetic": "/ˈtɚmɪnəl/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A building in an airport where passengers transfer from ground transportation to the facilities that allow them to board airplanes.",
+          "example": ""
+        },
+        {
+          "definition": "A harbour facility where ferries embark and disembark passengers and load and unload vehicles.",
+          "example": ""
+        },
+        {
+          "definition": "A rail station where service begins and ends; the end of the line. For example: Grand Central Terminal in New York City.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To store bulk liquids (such as oil or chemicals) in storage tanks prior to further distribution.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Fatal; resulting in death.",
+          "example": "terminal cancer"
+        },
+        {
+          "definition": "Appearing at the end; top or apex of a physical object.",
+          "example": ""
+        },
+        {
+          "definition": "Occurring at the end of a word, sentence, or period of time, and serves to terminate it",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

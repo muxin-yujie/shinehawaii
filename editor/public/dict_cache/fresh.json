@@ -1,0 +1,67 @@
+{
+  "word": "fresh",
+  "phonetic": "/fɹɛʃ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fresh-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A rush of water, along a river or onto the land; a flood.",
+          "example": ""
+        },
+        {
+          "definition": "A stream or spring of fresh water.",
+          "example": ""
+        },
+        {
+          "definition": "The mingling of fresh water with salt in rivers or bays, as by means of a flood of fresh water flowing toward or into the sea.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "(commercial fishing) To pack (fish) loosely on ice.",
+          "example": ""
+        },
+        {
+          "definition": "To flood or dilute an area of salt water with flowing fresh water.",
+          "example": ""
+        },
+        {
+          "definition": "(of wind) To become stronger.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Newly produced or obtained; recent.",
+          "example": "He followed the fresh hoofprints to find the deer."
+        },
+        {
+          "definition": "(of food) Not cooked, dried, frozen, or spoiled.",
+          "example": "After taking a beating in the boxing ring, the left side of his face looked like fresh meat."
+        },
+        {
+          "definition": "(of plant material) Still green and not dried.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "Recently; just recently; most recently",
+          "example": "We are fresh out of milk."
+        }
+      ]
+    }
+  ]
+}

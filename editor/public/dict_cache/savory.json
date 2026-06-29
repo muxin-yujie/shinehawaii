@@ -1,0 +1,33 @@
+{
+  "word": "savory",
+  "phonetic": "/ˈseɪvəɹi/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/savory-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A savory snack.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Tasty, attractive to the palate.",
+          "example": "The fine restaurant presented an array of savory dishes; each was delicious."
+        },
+        {
+          "definition": "Salty and/or spicy, but not sweet.",
+          "example": "The mushrooms, meat, bread, rice, peanuts and potatoes were all good savory foods."
+        },
+        {
+          "definition": "Umami, modern",
+          "example": "The savory rabbit soup contrasted well with the sweet cucumber sandwiches with jam."
+        }
+      ]
+    }
+  ]
+}

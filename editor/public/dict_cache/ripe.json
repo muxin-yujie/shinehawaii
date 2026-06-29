@@ -1,0 +1,42 @@
+{
+  "word": "ripe",
+  "phonetic": "/ɹaɪp/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/ripe-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A fruit or vegetable which has ripened.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To ripen or mature",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "(of fruits, vegetables, seeds etc.) Ready for reaping or gathering; having attained perfection; mature",
+          "example": "ripe apples"
+        },
+        {
+          "definition": "(of foods) Advanced to the state of fitness for use; mellow",
+          "example": "ripe cheese"
+        },
+        {
+          "definition": "Having attained its full development; mature; perfected",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

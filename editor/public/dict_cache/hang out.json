@@ -1,0 +1,24 @@
+{
+  "word": "hang out",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/hang%20out-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To spend time doing nothing in particular.",
+          "example": "After the film, do you want to go hang out?"
+        },
+        {
+          "definition": "To lodge or reside.",
+          "example": ""
+        },
+        {
+          "definition": "To be unyielding; to hold out.",
+          "example": "The juryman hangs out against an agreement."
+        }
+      ]
+    }
+  ]
+}

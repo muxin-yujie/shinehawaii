@@ -1,0 +1,37 @@
+{
+  "word": "rental",
+  "phonetic": "/ˈɹɛntəl/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Something that is rented.",
+          "example": "It's just a rental, so I don't need to take very good care of it."
+        },
+        {
+          "definition": "The payment made to rent something.",
+          "example": ""
+        },
+        {
+          "definition": "A business that rents out something to its customers.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Relating to rent.",
+          "example": ""
+        },
+        {
+          "definition": "Relating to renting.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

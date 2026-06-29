@@ -1,0 +1,37 @@
+{
+  "word": "wilt",
+  "phonetic": "/wɪlt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/wilt-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The act of wilting or the state of being wilted.",
+          "example": ""
+        },
+        {
+          "definition": "Any of various plant diseases characterized by wilting.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To droop or become limp and flaccid (as a dying leaf or flower).",
+          "example": ""
+        },
+        {
+          "definition": "To fatigue; to lose strength.",
+          "example": ""
+        },
+        {
+          "definition": "To cause to droop or become limp and flaccid (as a flower).",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

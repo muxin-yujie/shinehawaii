@@ -1,0 +1,24 @@
+{
+  "word": "fascinated",
+  "phonetic": "/ˈfæsɪneɪtɪd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fascinated-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To evoke an intense interest or attraction in someone.",
+          "example": "The flickering TV fascinated the cat."
+        },
+        {
+          "definition": "To make someone hold motionless; to spellbind.",
+          "example": "We were fascinated by the potter's skill."
+        },
+        {
+          "definition": "To be irresistibly charming or attractive to.",
+          "example": "Her gait fascinates all men."
+        }
+      ]
+    }
+  ]
+}

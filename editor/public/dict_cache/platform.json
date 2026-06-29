@@ -1,0 +1,41 @@
+{
+  "word": "platform",
+  "phonetic": "/ˈplætfɔːm/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/platform-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A raised stage from which speeches are made and on which musical and other performances are made.",
+          "example": ""
+        },
+        {
+          "definition": "A raised floor for any purpose, e.g. for workmen during construction, or formerly for military cannon.",
+          "example": ""
+        },
+        {
+          "definition": "A place or an opportunity to express one's opinion; a tribune.",
+          "example": "This new talk show will give a platform to everyday men and women."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To furnish with or shape into a platform",
+          "example": ""
+        },
+        {
+          "definition": "To place on, or as if on, a platform.",
+          "example": ""
+        },
+        {
+          "definition": "To form a plan of; to model; to lay out.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "word": "transfer",
+  "phonetic": "/ˈtɹænzfɜː/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/transfer-uk-verb.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The act of conveying or removing something from one place, person or thing to another.",
+          "example": ""
+        },
+        {
+          "definition": "An instance of conveying or removing from one place, person or thing to another; a transferal.",
+          "example": ""
+        },
+        {
+          "definition": "A design conveyed by contact from one surface to another; a heat transfer.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To move or pass from one place, person or thing to another.",
+          "example": "to transfer the laws of one country to another; to transfer suspicion"
+        },
+        {
+          "definition": "To convey the impression of (something) from one surface to another.",
+          "example": "to transfer drawings or engravings to a lithographic stone"
+        },
+        {
+          "definition": "To be or become transferred.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

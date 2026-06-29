@@ -1,0 +1,24 @@
+{
+  "word": "fare",
+  "phonetic": "/fɛə(ɹ)/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fare-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A going; journey; travel; voyage; course; passage.",
+          "example": ""
+        },
+        {
+          "definition": "Money paid for a transport ticket.",
+          "example": ""
+        },
+        {
+          "definition": "A paying passenger, especially in a taxi.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

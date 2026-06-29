@@ -1,0 +1,41 @@
+{
+  "word": "cancel",
+  "phonetic": "/ˈkænsl̩/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/cancel-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A cancellation (US); (nonstandard in some kinds of English).",
+          "example": ""
+        },
+        {
+          "definition": "An enclosure; a boundary; a limit.",
+          "example": ""
+        },
+        {
+          "definition": "The suppression on striking out of matter in type, or of a printed page or pages.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To cross out something with lines etc.",
+          "example": ""
+        },
+        {
+          "definition": "To invalidate or annul something.",
+          "example": "He cancelled his order on their website."
+        },
+        {
+          "definition": "To mark something (such as a used postage stamp) so that it can't be reused.",
+          "example": "This machine cancels the letters that have a valid zip code."
+        }
+      ]
+    }
+  ]
+}

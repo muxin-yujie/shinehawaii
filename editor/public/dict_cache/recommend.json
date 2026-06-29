@@ -1,0 +1,24 @@
+{
+  "word": "recommend",
+  "phonetic": "/ɹɛkəˈmɛnd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/recommend-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To bestow commendation on; to represent favourably; to suggest, endorse or encourage as an appropriate choice.",
+          "example": "The board recommends Philips, given his ample experience in similar positions."
+        },
+        {
+          "definition": "To make acceptable; to attract favor to.",
+          "example": "A city that has much to recommend it."
+        },
+        {
+          "definition": "To advise, propose, counsel favorably",
+          "example": "The therapist recommends resting the mind and exercising the body."
+        }
+      ]
+    }
+  ]
+}

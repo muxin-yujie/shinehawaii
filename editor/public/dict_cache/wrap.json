@@ -1,0 +1,24 @@
+{
+  "word": "wrap",
+  "phonetic": "/ɹæp/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/wrap-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To enclose (an object) completely in any flexible, thin material such as fabric or paper.",
+          "example": ""
+        },
+        {
+          "definition": "To enclose or coil around an object or organism, as a form of grasping.",
+          "example": "A snake wraps itself around its prey."
+        },
+        {
+          "definition": "To conceal by enveloping or enfolding; to hide.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "word": "exhausted",
+  "phonetic": "/ɪɡˈzɑstɪd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/exhausted-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To draw or let out wholly; to drain off completely",
+          "example": "Moisture of the earth is exhausted by evaporation."
+        },
+        {
+          "definition": "To empty by drawing or letting out the contents",
+          "example": "to exhaust a treasury"
+        },
+        {
+          "definition": "To drain; to use up or expend wholly, or until the supply comes to an end",
+          "example": "I exhausted my strength walking up the hill."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Very tired; in a state of exhaustion.",
+          "example": "The exhausted man fell asleep immediately."
+        },
+        {
+          "definition": "Depleted of resources.",
+          "example": "The exhausted mine was worthless once all the ore had been extracted."
+        }
+      ]
+    }
+  ]
+}

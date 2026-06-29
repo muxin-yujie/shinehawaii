@@ -1,0 +1,50 @@
+{
+  "word": "stranger",
+  "phonetic": "/ˈstɹeɪndʒə/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/stranger-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Not normal; odd, unusual, surprising, out of the ordinary.",
+          "example": "He thought it strange that his girlfriend wore shorts in the winter."
+        },
+        {
+          "definition": "Unfamiliar, not yet part of one's experience.",
+          "example": "I moved to a strange town when I was ten."
+        },
+        {
+          "definition": "Having the quantum mechanical property of strangeness.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A person whom one does not know; a person who is neither a friend nor an acquaintance.",
+          "example": "That gentleman is a stranger to me.  Children are taught not to talk to strangers."
+        },
+        {
+          "definition": "An outsider or foreigner.",
+          "example": ""
+        },
+        {
+          "definition": "One not admitted to communion or fellowship.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To estrange; to alienate.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

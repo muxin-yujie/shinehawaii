@@ -1,0 +1,41 @@
+{
+  "word": "decline",
+  "phonetic": "/dɪˈklaɪn/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/decline-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Downward movement, fall.",
+          "example": ""
+        },
+        {
+          "definition": "A sloping downward, e.g. of a hill or road.",
+          "example": ""
+        },
+        {
+          "definition": "A weakening.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To move downwards, to fall, to drop.",
+          "example": "The dollar has declined rapidly since 2001."
+        },
+        {
+          "definition": "To become weaker or worse.",
+          "example": "My health declined in winter."
+        },
+        {
+          "definition": "To bend downward; to bring down; to depress; to cause to bend, or fall.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

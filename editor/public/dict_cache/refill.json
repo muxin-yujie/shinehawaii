@@ -1,0 +1,24 @@
+{
+  "word": "refill",
+  "phonetic": "/ˈɹiː.fɪl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/refill-1-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A filling after the first.",
+          "example": "Today it is $2 for a coffee, with free refills throughout the day."
+        },
+        {
+          "definition": "A repeat of a prescription.",
+          "example": ""
+        },
+        {
+          "definition": "A product containing materials to replace those used up by a piece of equipment.",
+          "example": "We're cutting back. No new printers or pens, just refills."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "word": "stoked",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/stoked-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To poke, pierce, thrust.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To feed, stir up, especially, a fire or furnace.",
+          "example": ""
+        },
+        {
+          "definition": "(by extension) To encourage a behavior or emotion.",
+          "example": ""
+        },
+        {
+          "definition": "To attend to or supply a furnace with fuel; to act as a stoker or fireman.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Feeling excitement or an exciting rush.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

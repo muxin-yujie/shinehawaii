@@ -1,0 +1,25 @@
+{
+  "word": "souvenir",
+  "phonetic": "/ˌsuːvəˈnɪə(ɹ)/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An item of sentimental value, to remember an event or location.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To take (an article) as a souvenir, especially illicitly, for example during wartime.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

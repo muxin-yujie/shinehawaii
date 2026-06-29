@@ -1,0 +1,63 @@
+{
+  "word": "clean",
+  "phonetic": "/kleːn/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/clean-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Removal of dirt.",
+          "example": "This place needs a clean."
+        },
+        {
+          "definition": "The first part of the event clean and jerk in which the weight is brought from the ground to the shoulders.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To remove dirt from a place or object.",
+          "example": "Can you clean the windows today?"
+        },
+        {
+          "definition": "To tidy up, make a place neat.",
+          "example": "Clean your room right now!"
+        },
+        {
+          "definition": "To remove equipment from a climbing route after it was previously lead climbed.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "(heading, physical) Free of dirt or impurities or protruberances.",
+          "example": ""
+        },
+        {
+          "definition": "(heading, behavioural) Free of immorality or criminality.",
+          "example": ""
+        },
+        {
+          "definition": "Smooth, exact, and performed well",
+          "example": "I’ll need a sharper knife to make clean cuts.  a clean leap over a fence"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "Fully and completely.",
+          "example": "He was stabbed clean through."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "word": "tip",
+  "phonetic": "/tɪp/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/tip-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The tip of the external ear.",
+          "example": ""
+        },
+        {
+          "definition": "A small earpiece or earplug.",
+          "example": ""
+        },
+        {
+          "definition": "The part of an earbud that contours to the ear canal.",
+          "example": "The shape of the nozzle prevents the use of aftermarket eartips."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The extreme end of something, especially when pointed; e.g. the sharp end of a pencil.",
+          "example": "the tip of one's nose"
+        },
+        {
+          "definition": "A piece of metal, fabric or other material used to cover the top of something for protection, utility or decoration.",
+          "example": "a tip for an umbrella, a shoe, a gas burner, etc."
+        },
+        {
+          "definition": "The end of a bow of a stringed instrument that is not held.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To provide with a tip; to cover the tip of.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

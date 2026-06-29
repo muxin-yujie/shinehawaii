@@ -1,0 +1,29 @@
+{
+  "word": "well done",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/well%20done-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Performed well.",
+          "example": "It was a job well done."
+        },
+        {
+          "definition": "Well-cooked.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "interjection",
+      "definitions": [
+        {
+          "definition": "An exclamation of praise or endorsement of an achievement.",
+          "example": "Well done, John. Here's a biscuit for you."
+        }
+      ]
+    }
+  ]
+}

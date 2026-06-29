@@ -1,0 +1,33 @@
+{
+  "word": "shortcut",
+  "phonetic": "/ˈʃɔːtkʌt/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A path between two points that is faster than the commonly used paths.",
+          "example": ""
+        },
+        {
+          "definition": "A method to accomplish something that omits one or more steps.",
+          "example": ""
+        },
+        {
+          "definition": "(in the Microsoft family of operating systems) A file that points to the location of another file and serves as a quick way to access it.",
+          "example": "There are shortcuts to some of my favourite applications on my desktop."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To take or use a shortcut",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

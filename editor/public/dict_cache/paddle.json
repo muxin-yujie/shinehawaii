@@ -1,0 +1,41 @@
+{
+  "word": "paddle",
+  "phonetic": "/ˈpæ.dəl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/paddle-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A two-handed, single-bladed oar used to propel a canoe or a small boat.",
+          "example": ""
+        },
+        {
+          "definition": "A double-bladed oar used for kayaking.",
+          "example": ""
+        },
+        {
+          "definition": "Time spent on paddling.",
+          "example": "We had a nice paddle this morning."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To propel something through water with a paddle, oar, hands, etc.",
+          "example": ""
+        },
+        {
+          "definition": "To row a boat with less than one's full capacity.",
+          "example": ""
+        },
+        {
+          "definition": "To spank with a paddle.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

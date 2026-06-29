@@ -1,0 +1,41 @@
+{
+  "word": "drift",
+  "phonetic": "/dɹɪft/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/drift-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "(physical) Movement; that which moves or is moved.",
+          "example": ""
+        },
+        {
+          "definition": "The act or motion of drifting; the force which impels or drives; an overpowering influence or impulse.",
+          "example": ""
+        },
+        {
+          "definition": "A place (a ford) along a river where the water is shallow enough to permit crossing to the opposite side.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To move slowly, especially pushed by currents of water, air, etc.",
+          "example": "The balloon was drifting in the breeze."
+        },
+        {
+          "definition": "To move haphazardly without any destination.",
+          "example": "He drifted from town to town, never settling down."
+        },
+        {
+          "definition": "To deviate gently from the intended direction of travel.",
+          "example": "This car tends to drift left at high speeds."
+        }
+      ]
+    }
+  ]
+}

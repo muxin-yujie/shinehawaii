@@ -1,0 +1,50 @@
+{
+  "word": "scorching",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To burn the surface of something so as to discolour it",
+          "example": ""
+        },
+        {
+          "definition": "To wither, parch or destroy something by heat or fire, especially to make land or buildings unusable to an enemy",
+          "example": ""
+        },
+        {
+          "definition": "(To cause) to become scorched or singed",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The act or result of something being scorched.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Very hot.",
+          "example": "It was a scorching summer, and the ice-cream sellers plied a roaring trade."
+        },
+        {
+          "definition": "Bitterly sarcastic; scathing; withering.",
+          "example": ""
+        },
+        {
+          "definition": "(Of speed when driving, running, etc.) very high.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

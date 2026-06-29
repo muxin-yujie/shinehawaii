@@ -1,0 +1,37 @@
+{
+  "word": "tan",
+  "phonetic": "/tæn/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/tan-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A yellowish-brown colour.",
+          "example": ""
+        },
+        {
+          "definition": "A darkening of the skin resulting from exposure to sunlight or similar light sources.",
+          "example": "She still has a tan from her vacation in Mexico."
+        },
+        {
+          "definition": "The bark of an oak or other tree from which tannic acid is obtained.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Of a yellowish-brown.",
+          "example": "Mine is the white car parked next to the tan pickup truck."
+        },
+        {
+          "definition": "Having dark skin as a result of exposure to the sun.",
+          "example": "You’re looking very tan this week."
+        }
+      ]
+    }
+  ]
+}

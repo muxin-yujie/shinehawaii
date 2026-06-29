@@ -1,0 +1,37 @@
+{
+  "word": "parking",
+  "phonetic": "/ˈpɑːkɪŋ/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To bring (something such as a vehicle) to a halt or store in a specified place.",
+          "example": "I parked the drive heads of my hard disk before travelling with my laptop."
+        },
+        {
+          "definition": "To defer (a matter) until a later date.",
+          "example": "Let's park that until next week's meeting."
+        },
+        {
+          "definition": "To bring together in a park, or compact body.",
+          "example": "to park artillery, wagons, automobiles, etc."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The action of the verb to park.",
+          "example": "Parking in central London can be very difficult."
+        },
+        {
+          "definition": "Space in which to park a car or other vehicle.",
+          "example": "It can be difficult to find parking in central London."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "word": "handmade",
+  "phonetic": "/ˈhændˌmeɪd/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An art or craft object made by hand.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Manufactured by hand.",
+          "example": "handmade shoes"
+        }
+      ]
+    }
+  ]
+}

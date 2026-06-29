@@ -1,0 +1,47 @@
+{
+  "word": "farewell",
+  "phonetic": "/fɛəˈwɛl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/farewell-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A wish of happiness or safety at parting, especially a permanent departure",
+          "example": ""
+        },
+        {
+          "definition": "A departure; the act of leaving",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To bid farewell or say goodbye.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Parting, valedictory, final.",
+          "example": "a farewell discourse;  the band's farewell tour"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "interjection",
+      "definitions": [
+        {
+          "definition": "Goodbye.",
+          "example": "He said \"Farewell!\" and left."
+        }
+      ]
+    }
+  ]
+}

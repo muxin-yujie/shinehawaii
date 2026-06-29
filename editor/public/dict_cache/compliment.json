@@ -1,0 +1,29 @@
+{
+  "word": "compliment",
+  "phonetic": "/ˈkɒmplɪmənt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/compliment-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An expression of praise, congratulation, or respect.",
+          "example": ""
+        },
+        {
+          "definition": "Complimentary language; courtesy, flattery.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To pay a compliment (to); to express a favorable opinion (of).",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

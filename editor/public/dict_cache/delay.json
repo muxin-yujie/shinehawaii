@@ -1,0 +1,37 @@
+{
+  "word": "delay",
+  "phonetic": "/dɪˈleɪ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/delay-1-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A period of time before an event occurs; the act of delaying; procrastination; lingering inactivity.",
+          "example": "the delay before the echo of a sound"
+        },
+        {
+          "definition": "An audio effects unit that introduces a controlled delay.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To put off until a later time; to defer.",
+          "example": ""
+        },
+        {
+          "definition": "To retard; to stop, detain, or hinder, for a time.",
+          "example": "The mail is delayed by a heavy fall of snow."
+        },
+        {
+          "definition": "To allay; to temper.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

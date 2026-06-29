@@ -1,0 +1,20 @@
+{
+  "word": "check-in",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The act of checking in at a hotel, airport, etc.",
+          "example": ""
+        },
+        {
+          "definition": "The submission of source code or other material to a source control repository.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

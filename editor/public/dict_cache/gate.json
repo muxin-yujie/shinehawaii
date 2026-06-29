@@ -1,0 +1,41 @@
+{
+  "word": "gate",
+  "phonetic": "/ɡeɪt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/gate-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A doorlike structure outside a house.",
+          "example": ""
+        },
+        {
+          "definition": "Doorway, opening, or passage in a fence or wall.",
+          "example": ""
+        },
+        {
+          "definition": "Movable barrier.",
+          "example": "The gate in front of the railroad crossing went up after the train had passed."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To keep something inside by means of a closed gate.",
+          "example": ""
+        },
+        {
+          "definition": "To punish, especially a child or teenager, by not allowing them to go out.",
+          "example": ""
+        },
+        {
+          "definition": "To open a closed ion channel.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

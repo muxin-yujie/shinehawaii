@@ -1,0 +1,37 @@
+{
+  "word": "receipt",
+  "phonetic": "/ɹɪˈsiːt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/receipt-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The act of receiving, or the fact of having been received.",
+          "example": "A balance payable on receipt of the goods."
+        },
+        {
+          "definition": "The fact of having received a blow, injury etc.",
+          "example": ""
+        },
+        {
+          "definition": "(in the plural) A quantity or amount received; takings.",
+          "example": "This weekend's receipts alone cover our costs to mount the production!"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To give or write a receipt (for something).",
+          "example": "to receipt delivered goods"
+        },
+        {
+          "definition": "To put a receipt on, as by writing or stamping; to mark a bill as having been paid.",
+          "example": "to receipt a bill"
+        }
+      ]
+    }
+  ]
+}

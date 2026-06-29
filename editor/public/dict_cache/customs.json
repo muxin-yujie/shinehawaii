@@ -1,0 +1,20 @@
+{
+  "word": "customs",
+  "phonetic": "/ˈkʌstəmz/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/customs-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "(in the plural) The duties or taxes imposed on imported or exported goods.",
+          "example": "Customs of £200 were due on all the wine we took back from France."
+        },
+        {
+          "definition": "(in the singular) The government department or agency that is authorised to collect the taxes imposed on imported goods.",
+          "example": "Customs has pulled us over on our way for an inspection."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "word": "amenities",
+  "phonetic": "/əˈmɛn.ə.tiːz/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/amenities-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The quality of being pleasant or agreeable, whether in respect to situation, climate, manners, or disposition; pleasantness; civility; suavity; gentleness.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Pleasantness.",
+          "example": "We especially enjoyed the amenity of the climate on our last holiday."
+        },
+        {
+          "definition": "A thing or circumstance that is welcome and makes life a little easier or more pleasant.",
+          "example": "All the little amenities the hotel provided made our stay very enjoyable."
+        },
+        {
+          "definition": "Convenience.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

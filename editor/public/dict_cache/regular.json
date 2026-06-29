@@ -1,0 +1,50 @@
+{
+  "word": "regular",
+  "phonetic": "/ˈɹɛɡjʊlə/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/regular-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A member of the British Army (as opposed to a member of the Territorial Army or Reserve).",
+          "example": ""
+        },
+        {
+          "definition": "A frequent, routine visitor to an establishment.",
+          "example": "Bartenders usually know their regulars by name."
+        },
+        {
+          "definition": "A frequent customer, client or business partner.",
+          "example": "This gentleman was one of the architect's regulars."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Bound by religious rule; belonging to a monastic or religious order (often as opposed to secular).",
+          "example": "regular clergy, in distinction from the secular clergy"
+        },
+        {
+          "definition": "Having a constant pattern; showing evenness of form or appearance.",
+          "example": ""
+        },
+        {
+          "definition": "(of a polygon) Both equilateral and equiangular; having all sides of the same length, and all (corresponding) angles of the same size",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "Regularly, on a regular basis.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

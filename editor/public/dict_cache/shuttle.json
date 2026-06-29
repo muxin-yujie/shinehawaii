@@ -1,0 +1,37 @@
+{
+  "word": "shuttle",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/shuttle-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The part of a loom that carries the woof back and forth between the warp threads.",
+          "example": ""
+        },
+        {
+          "definition": "The sliding thread holder in a sewing machine, which carries the lower thread through a loop of the upper thread, to make a lock stitch.",
+          "example": ""
+        },
+        {
+          "definition": "A transport service (such as a bus or train) that goes back and forth between two places, sometimes more.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To go back and forth between two places.",
+          "example": ""
+        },
+        {
+          "definition": "To transport by shuttle or by means of a shuttle service.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

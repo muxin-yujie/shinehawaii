@@ -1,0 +1,24 @@
+{
+  "word": "lonely",
+  "phonetic": "/ˈləʊnli/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/lonely-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Unhappy because of feeling isolated from contact with other people.",
+          "example": ""
+        },
+        {
+          "definition": "(of a place or time) Unfrequented by people; desolate.",
+          "example": ""
+        },
+        {
+          "definition": "(of a person) Without companions; solitary.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

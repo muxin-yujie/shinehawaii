@@ -1,0 +1,41 @@
+{
+  "word": "balance",
+  "phonetic": "/ˈbæləns/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/balance-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A state in which opposing forces harmonise; equilibrium.",
+          "example": ""
+        },
+        {
+          "definition": "Mental equilibrium; mental health; calmness, a state of remaining clear-headed and unperturbed.",
+          "example": ""
+        },
+        {
+          "definition": "Something of equal weight used to provide equilibrium; counterweight.",
+          "example": "Blair thought he could provide a useful balance to Bush's policies."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To bring (items) to an equipoise, as the scales of a balance by adjusting the weights.",
+          "example": ""
+        },
+        {
+          "definition": "To make (concepts) agree.",
+          "example": ""
+        },
+        {
+          "definition": "To hold (an object or objects) precariously; to support on a narrow base, so as to keep from falling.",
+          "example": "I balanced my mug of coffee on my knee."
+        }
+      ]
+    }
+  ]
+}

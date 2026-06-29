@@ -1,0 +1,33 @@
+{
+  "word": "steep",
+  "phonetic": "/stiːp/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/steep-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The steep side of a mountain etc.; a slope or acclivity.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Of a near-vertical gradient; of a slope, surface, curve, etc. that proceeds upward at an angle near vertical.",
+          "example": "a steep hill or mountain; a steep roof; a steep ascent; a steep barometric gradient"
+        },
+        {
+          "definition": "Expensive",
+          "example": "Twenty quid for a shave? That's a bit steep."
+        },
+        {
+          "definition": "Difficult to access; not easy reached; lofty; elevated; high.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

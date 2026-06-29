@@ -1,0 +1,20 @@
+{
+  "word": "spacious",
+  "phonetic": "/ˈspeɪʃəs/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/spacious-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Having plenty of space; roomy.",
+          "example": "The apartment has a spacious bedroom."
+        },
+        {
+          "definition": "Large in expanse.",
+          "example": "The cabin offers a lovely spacious view of the mountain meadows."
+        }
+      ]
+    }
+  ]
+}

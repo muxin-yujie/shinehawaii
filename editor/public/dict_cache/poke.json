@@ -1,0 +1,41 @@
+{
+  "word": "poke",
+  "phonetic": "/pəʊk/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/poke-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A prod, jab, or thrust.",
+          "example": ""
+        },
+        {
+          "definition": "A lazy person; a dawdler.",
+          "example": ""
+        },
+        {
+          "definition": "A stupid or uninteresting person.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To prod or jab with an object such as a finger or a stick.",
+          "example": ""
+        },
+        {
+          "definition": "To stir up a fire to remove ash or promote burning.",
+          "example": ""
+        },
+        {
+          "definition": "To rummage; to feel or grope around.",
+          "example": "I poked about in the rubble, trying to find my lost keys."
+        }
+      ]
+    }
+  ]
+}

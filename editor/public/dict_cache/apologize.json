@@ -1,0 +1,24 @@
+{
+  "word": "apologize",
+  "phonetic": "/əˈpɒləd͡ʒaɪz/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/apologize-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "(often followed by “for”) To make an apology or excuse; to acknowledge some fault or offense, with expression of regret for it, by way of amends",
+          "example": "My correspondent apologized for not answering my letter."
+        },
+        {
+          "definition": "To express regret that a certain event has occurred.",
+          "example": ""
+        },
+        {
+          "definition": "To make an apologia or defense; to act as apologist.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "word": "hibiscus",
+  "phonetic": "/haɪˈbɪskəs/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/hibiscus-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A flower of the genus Hibiscus, especially Hibiscus syriacus, found in tropical to temperate regions, of some species used for making infusions/tea.",
+          "example": ""
+        },
+        {
+          "definition": "A cocktail made with champagne and cranberry juice.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

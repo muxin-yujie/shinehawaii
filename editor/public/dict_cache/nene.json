@@ -1,0 +1,16 @@
+{
+  "word": "nene",
+  "phonetic": "/ˈneɪneɪ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/nene-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The Hawaiian goose, Branta sandvicensis, which was designated the state bird of Hawaii in 1957.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

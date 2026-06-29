@@ -1,0 +1,54 @@
+{
+  "word": "fake",
+  "phonetic": "/feɪk/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/fake-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Something which is not genuine, or is presented fraudulently.",
+          "example": ""
+        },
+        {
+          "definition": "A trick; a swindle.",
+          "example": ""
+        },
+        {
+          "definition": "A move meant to deceive an opposing player, used for gaining advantage for example when dribbling an opponent.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To cheat; to swindle; to steal; to rob.",
+          "example": ""
+        },
+        {
+          "definition": "To modify fraudulently, so as to make an object appear better or other than it really is",
+          "example": ""
+        },
+        {
+          "definition": "To make a counterfeit, to counterfeit, to forge, to falsify.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Not real; false, fraudulent.",
+          "example": "Which fur coat looks fake?"
+        },
+        {
+          "definition": "(of people) Insincere.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

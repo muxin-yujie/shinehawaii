@@ -1,0 +1,41 @@
+{
+  "word": "breeze",
+  "phonetic": "/bɹiːz/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/breeze-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A light, gentle wind.",
+          "example": "The breeze rustled the papers on her desk."
+        },
+        {
+          "definition": "Any activity that is easy, not testing or difficult.",
+          "example": "After studying Latin, Spanish was a breeze."
+        },
+        {
+          "definition": "Wind blowing across a cricket match, whatever its strength.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "(usually with along) To move casually, in a carefree manner.",
+          "example": ""
+        },
+        {
+          "definition": "To blow gently.",
+          "example": ""
+        },
+        {
+          "definition": "To take a horse on a light run in order to understand the running characteristics of the horse and to observe it while under motion.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

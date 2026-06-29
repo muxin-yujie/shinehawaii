@@ -1,0 +1,33 @@
+{
+  "word": "mild",
+  "phonetic": "/ˈmaɪld/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/mild-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A relatively low-gravity beer, often with a dark colour; mild ale",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Gentle and not easily angered.",
+          "example": "a mild man"
+        },
+        {
+          "definition": "(of a rule or punishment) Of only moderate severity; not strict.",
+          "example": "He received a mild sentence."
+        },
+        {
+          "definition": "Not overly felt or seriously intended.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

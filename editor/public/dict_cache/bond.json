@@ -1,0 +1,41 @@
+{
+  "word": "bond",
+  "phonetic": "/bɒnd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/bond-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Evidence of a long-term debt, by which the bond issuer (the borrower) is obliged to pay interest when due, and repay the principal at maturity, as specified on the face of the bond certificate. The rights of the holder are specified in the bond indenture, which contains the legal terms and conditions under which the bond was issued. Bonds are available in two forms: registered bonds, and bearer bonds.",
+          "example": ""
+        },
+        {
+          "definition": "A documentary obligation to pay a sum or to perform a contract; a debenture.",
+          "example": "Investors face a quandary. Cash offers a return of virtually zero in many developed countries; government-bond yields may have risen in recent weeks but they are still unattractive. Equities have suffered two big bear markets since 2000 and are wobbling again. It is hardly surprising that pension funds, insurers and endowments are searching for new sources of return."
+        },
+        {
+          "definition": "A partial payment made to show a provider that the customer is sincere about buying a product or a service. If the product or service is not purchased the customer then forfeits the bond.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To connect, secure or tie with a bond; to bind.",
+          "example": "The gargantuan ape was bonded in iron chains and carted onto the stage."
+        },
+        {
+          "definition": "To cause to adhere (one material with another).",
+          "example": "The children bonded their snapshots to the scrapbook pages with mucilage."
+        },
+        {
+          "definition": "To form a chemical compound with.",
+          "example": "Under unusual conditions, even gold can be made to bond with other elements."
+        }
+      ]
+    }
+  ]
+}

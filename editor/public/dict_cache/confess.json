@@ -1,0 +1,24 @@
+{
+  "word": "confess",
+  "phonetic": "/kənˈfɛs/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/confess-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To admit to the truth, particularly in the context of sins or crimes committed.",
+          "example": "I confess to spray-painting all over that mural!"
+        },
+        {
+          "definition": "To acknowledge faith in; to profess belief in.",
+          "example": ""
+        },
+        {
+          "definition": "To unburden (oneself) of sins to God or a priest, in order to receive absolution.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

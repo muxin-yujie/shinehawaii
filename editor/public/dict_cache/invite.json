@@ -1,0 +1,24 @@
+{
+  "word": "invite",
+  "phonetic": "/ɪnˈvaɪt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/invite-1-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To ask for the presence or participation of someone or something.",
+          "example": "We invited our friends round for dinner."
+        },
+        {
+          "definition": "To request formally.",
+          "example": "I invite you all to be seated."
+        },
+        {
+          "definition": "To encourage.",
+          "example": "I always invite criticism of my definitions."
+        }
+      ]
+    }
+  ]
+}

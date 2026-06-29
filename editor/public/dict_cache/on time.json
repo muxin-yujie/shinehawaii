@@ -1,0 +1,33 @@
+{
+  "word": "on time",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Punctual or according to schedule.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "Punctually or according to the schedule.",
+          "example": "The train arrived on time for the first time this week."
+        },
+        {
+          "definition": "By installments, payments over a period of time.",
+          "example": "They bought their dining-room furniture on time."
+        },
+        {
+          "definition": "By a player's running out of time.",
+          "example": "Smith beat Jones on time."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "word": "cash",
+  "phonetic": "/kæʃ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/cash-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Money in the form of notes/bills and coins, as opposed to cheques/checks or electronic transactions.",
+          "example": "After you bounced those checks last time, they want to be paid in cash."
+        },
+        {
+          "definition": "Liquid assets, money that can be traded quickly, as distinct from assets that are invested and cannot be easily exchanged.",
+          "example": ""
+        },
+        {
+          "definition": "Money.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To exchange (a check/cheque) for money in the form of notes/bills.",
+          "example": ""
+        },
+        {
+          "definition": "To obtain a payout from a tournament.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Great; excellent; cool.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

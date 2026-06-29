@@ -1,0 +1,29 @@
+{
+  "word": "duty-free",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A duty-free article, especially part of the allowance of such goods allowed to be imported.",
+          "example": "We brought back so much duty-free we could hardly walk."
+        },
+        {
+          "definition": "A shop where duty-free goods can be bought.",
+          "example": "Have you been to Melbourne airport's duty-free?"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Exempt from duty, especially from customs duty.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

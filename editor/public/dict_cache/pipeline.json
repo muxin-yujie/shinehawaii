@@ -1,0 +1,41 @@
+{
+  "word": "pipeline",
+  "phonetic": "/ˈpaɪpˌlaɪn/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A conduit made of pipes used to convey water, gas or petroleum etc.",
+          "example": "An oil pipeline has been opened from the Caspian Sea."
+        },
+        {
+          "definition": "A channel (either physical or logical) by which information is transmitted sequentially (that is, the first information in is the first information out).",
+          "example": "3D images are rendered using the graphics pipeline."
+        },
+        {
+          "definition": "A system or process through which something is conducted.",
+          "example": "A new version of the software is in the pipeline, but has not been rolled out."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To design (a microchip etc.) so that processing takes place in efficient stages, the output of each stage being fed as input to the next.",
+          "example": ""
+        },
+        {
+          "definition": "To convey something by a system of pipes",
+          "example": ""
+        },
+        {
+          "definition": "To lay a system of pipes through something",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

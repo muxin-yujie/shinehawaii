@@ -1,0 +1,20 @@
+{
+  "word": "to go",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/to%20go-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Served in a package or takeout container so as to be taken away from a restaurant rather than eaten on the premises.",
+          "example": "I'd like two burgers, two small orders of fries and two shakes, to go."
+        },
+        {
+          "definition": "Remaining. To finish. (In a group of events or items) belonging to the subgroup that have not passed or have not been finished or have not been addressed yet.",
+          "example": "In my country, we go to public school for 12 years, and I have three more years to go."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "word": "drop off",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/drop%20off-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To fall asleep.",
+          "example": "After two glasses of whiskey, Tom soon dropped off in front of the television."
+        },
+        {
+          "definition": "To deliver; to deposit or leave; to allow passengers to alight.",
+          "example": "Can you drop the kids off at school?"
+        },
+        {
+          "definition": "To fall.",
+          "example": "The leaves were slowly dropping off the tree."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "word": "touched",
+  "phonetic": "/tʌt͡ʃt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/touched-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Emotionally moved (by), made to feel emotion (by).",
+          "example": "I was touched that he should remember my birthday."
+        },
+        {
+          "definition": "Slightly mentally deficient; touched in the head.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

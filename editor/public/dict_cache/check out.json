@@ -1,0 +1,24 @@
+{
+  "word": "check out",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To confirm and pay for goods and services at a facility (e.g.: supermarket, online store, hotel) when leaving.",
+          "example": "Be sure to check out of the hotel before noon."
+        },
+        {
+          "definition": "To withdraw (an item), as from a library, and have the withdrawal recorded.",
+          "example": "He checked his favorite mystery out for the twenty-third time."
+        },
+        {
+          "definition": "To record (someone) as leaving the premises or as taking something therefrom, as from a library or shop.",
+          "example": "The desk clerk checked out the family that had been staying in room 322."
+        }
+      ]
+    }
+  ]
+}

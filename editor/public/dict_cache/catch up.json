@@ -1,0 +1,37 @@
+{
+  "word": "catch up",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An act of catching up or attempting to catch up.",
+          "example": ""
+        },
+        {
+          "definition": "An amount, a thing, or a receipt or repetition of information that enables one to catch up.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To pick up suddenly.",
+          "example": ""
+        },
+        {
+          "definition": "To entangle.",
+          "example": "The speaker wires have got caught up with the wires from the lights."
+        },
+        {
+          "definition": "To be brought up to date with news.",
+          "example": "I hadn't seen her for so long. It was great to catch up."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "word": "beginner",
+  "phonetic": "/bɪˈɡɪnə/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Someone who is just starting at something, or has only recently started.",
+          "example": "I'm new to learning Japanese: I'm just a beginner."
+        },
+        {
+          "definition": "Someone who sets something in motion.",
+          "example": "The beginner of the games lit the ceremonial torch."
+        }
+      ]
+    }
+  ]
+}

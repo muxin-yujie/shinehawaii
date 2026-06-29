@@ -1,0 +1,41 @@
+{
+  "word": "dive",
+  "phonetic": "/ˈdaɪv/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/dive-1-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A jump or plunge into water.",
+          "example": "the dive of a hawk after prey"
+        },
+        {
+          "definition": "A headfirst jump toward the ground or into another substance.",
+          "example": ""
+        },
+        {
+          "definition": "A downward swooping motion.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To swim under water.",
+          "example": ""
+        },
+        {
+          "definition": "To jump into water head-first.",
+          "example": ""
+        },
+        {
+          "definition": "To jump headfirst toward the ground or into another substance.",
+          "example": "to dive into home plate"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "word": "regret",
+  "phonetic": "/ɹiˈɡɹɛt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/regret-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Emotional pain on account of something done or experienced in the past, with a wish that it had been different; a looking back with dissatisfaction or with longing.",
+          "example": ""
+        },
+        {
+          "definition": "Dislike; aversion.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To feel sorry about (a thing that has or has not happened), afterthink: to wish that a thing had not happened, that something else had happened instead.",
+          "example": "He regretted his words."
+        },
+        {
+          "definition": "(more generally) To feel sorry about (any thing).",
+          "example": "I regret that I have to do this, but I don't have a choice."
+        },
+        {
+          "definition": "To miss; to feel the loss or absence of.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

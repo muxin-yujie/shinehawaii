@@ -1,0 +1,50 @@
+{
+  "word": "discount",
+  "phonetic": "/dɪsˈkaʊnt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/discount-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A reduction in price.",
+          "example": "This store offers discounts on all its wares. That store specializes in discount wares, too."
+        },
+        {
+          "definition": "A deduction made for interest, in advancing money upon, or purchasing, a bill or note not due; payment in advance of interest upon money.",
+          "example": ""
+        },
+        {
+          "definition": "The rate of interest charged in discounting.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To deduct from an account, debt, charge, and the like.",
+          "example": "Merchants sometimes discount five or six per cent for prompt payment of bills."
+        },
+        {
+          "definition": "To lend money upon, deducting the discount or allowance for interest",
+          "example": "the banks discount notes and bills of exchange"
+        },
+        {
+          "definition": "To take into consideration beforehand; to anticipate and form conclusions concerning (an event).",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "(of a store) Specializing in selling goods at reduced prices.",
+          "example": "If you're looking for cheap clothes, there's a discount clothier around the corner."
+        }
+      ]
+    }
+  ]
+}

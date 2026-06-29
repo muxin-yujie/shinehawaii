@@ -1,0 +1,24 @@
+{
+  "word": "curious",
+  "phonetic": "/ˈkjɔː-/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/curious-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Tending to ask questions, or to want to explore or investigate; inquisitive; (with a negative connotation) nosy, prying.",
+          "example": "Young children are naturally curious about the world and everything in it."
+        },
+        {
+          "definition": "Caused by curiosity.",
+          "example": ""
+        },
+        {
+          "definition": "Leading one to ask questions about; somewhat odd, out of the ordinary, or unusual.",
+          "example": "The platypus is a curious creature, with fur like a mammal and a beak like a bird."
+        }
+      ]
+    }
+  ]
+}

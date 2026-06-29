@@ -1,0 +1,24 @@
+{
+  "word": "reservation",
+  "phonetic": "/ˌɹɛzəˈveɪʃən/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The act of reserving, withholding or keeping back.",
+          "example": "The committee authorised the reservation of funds."
+        },
+        {
+          "definition": "Something that is withheld or kept back.",
+          "example": ""
+        },
+        {
+          "definition": "(often in the plural) A limiting qualification; a doubt.",
+          "example": "I have reservations about your intentions."
+        }
+      ]
+    }
+  ]
+}

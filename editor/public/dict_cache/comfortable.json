@@ -1,0 +1,33 @@
+{
+  "word": "comfortable",
+  "phonetic": "/ˈkʌm.fə.tə.bəl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/comfortable-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A stuffed or quilted coverlet for a bed; a comforter.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Providing physical comfort and ease; agreeable.",
+          "example": "This is the most comfortable bed I've ever slept in."
+        },
+        {
+          "definition": "In a state of comfort and content.",
+          "example": "What a great guestroom! I'll be quite comfortable here."
+        },
+        {
+          "definition": "Comforting, providing comfort; consolatory.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

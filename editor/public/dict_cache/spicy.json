@@ -1,0 +1,24 @@
+{
+  "word": "spicy",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Of, pertaining to, or containing spice.",
+          "example": "He prepared a spicy casserole."
+        },
+        {
+          "definition": "(of flavors) Provoking a burning sensation due to the presence of chilis or similar hot spices",
+          "example": "This curry is too spicy for me. I can't eat it."
+        },
+        {
+          "definition": "(of flavors or odors) Tangy, zesty, or pungent.",
+          "example": "She breathed in the strong, spicy aroma."
+        }
+      ]
+    }
+  ]
+}

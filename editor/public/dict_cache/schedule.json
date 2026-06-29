@@ -1,0 +1,41 @@
+{
+  "word": "schedule",
+  "phonetic": "/ˈskɛ.dʒu.əl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/schedule-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A slip of paper; a short note.",
+          "example": ""
+        },
+        {
+          "definition": "A written or printed table of information, often forming an annex or appendix to a statute or other regulatory instrument, or to a legal contract.",
+          "example": "schedule of tribes"
+        },
+        {
+          "definition": "A serial record of items, systematically arranged.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To create a time-schedule.",
+          "example": ""
+        },
+        {
+          "definition": "To plan an activity at a specific date or time in the future.",
+          "example": "I'll schedule you for three-o'clock then."
+        },
+        {
+          "definition": "To admit (a person) to hospital as an involuntary patient under the Mental Health Act.",
+          "example": "whether or not to schedule a patient"
+        }
+      ]
+    }
+  ]
+}

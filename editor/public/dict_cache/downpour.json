@@ -1,0 +1,25 @@
+{
+  "word": "downpour",
+  "phonetic": "/ˈdaʊn.pɔː(ɹ)/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A heavy rain.",
+          "example": "They got caught in a downpour without an umbrella and came back soaked."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To pour down; rain heavily.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

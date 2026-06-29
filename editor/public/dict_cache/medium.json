@@ -1,0 +1,50 @@
+{
+  "word": "medium",
+  "phonetic": "/ˈmiːdɪəm/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/medium-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "(plural media or mediums) The chemistry of the surrounding environment, e.g. solid, liquid, gas, vacuum, or a specific substance such as a solvent.",
+          "example": ""
+        },
+        {
+          "definition": "(plural media or mediums) The materials or empty space through which signals, waves or forces pass.",
+          "example": ""
+        },
+        {
+          "definition": "(plural media or mediums) A format for communicating or presenting information.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Arithmetically average.",
+          "example": ""
+        },
+        {
+          "definition": "Of intermediate size, degree, amount etc.",
+          "example": ""
+        },
+        {
+          "definition": "Of meat, cooked to a point greater than rare but less than well done; typically, so the meat is still red in the centre.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "To a medium extent",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

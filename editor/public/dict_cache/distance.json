@@ -1,0 +1,37 @@
+{
+  "word": "distance",
+  "phonetic": "/ˈdɪs.təns/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/distance-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The amount of space between two points, usually geographical points, usually (but not necessarily) measured along a straight line.",
+          "example": "From Moscow, the distance is relatively short to Saint Petersburg, relatively long to Novosibirsk, but even greater to Vladivostok."
+        },
+        {
+          "definition": "Length or interval of time.",
+          "example": ""
+        },
+        {
+          "definition": "The difference; the subjective measure between two quantities.",
+          "example": "We're narrowing the distance between the two versions of the bill.  The distance between the lowest and next gear on my bicycle is annoying."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To move away (from) someone or something.",
+          "example": "He distanced himself from the comments made by some of his colleagues."
+        },
+        {
+          "definition": "To leave at a distance; to outpace, leave behind.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

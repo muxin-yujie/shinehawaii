@@ -1,0 +1,24 @@
+{
+  "word": "shade",
+  "phonetic": "/ʃeɪd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/shade-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Darkness where light, particularly sunlight, is blocked.",
+          "example": "The old oak tree gave shade in the heat of the day."
+        },
+        {
+          "definition": "Something that blocks light, particularly in a window.",
+          "example": "Close the shade, please: it's too bright in here."
+        },
+        {
+          "definition": "A variety of a colour/color, in particular one obtained by adding black (compare tint).",
+          "example": "I've painted my room in five lovely shades of pink and chartreuse."
+        }
+      ]
+    }
+  ]
+}

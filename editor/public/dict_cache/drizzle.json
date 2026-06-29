@@ -1,0 +1,41 @@
+{
+  "word": "drizzle",
+  "phonetic": "/ˈdɹɪz.l/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/drizzle-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Light rain.",
+          "example": ""
+        },
+        {
+          "definition": "Very small, numerous, and uniformly dispersed water drops, mist, or sprinkle. Unlike fog droplets, drizzle falls to the ground.",
+          "example": "No longer pouring, the rain outside slowed down to a faint drizzle."
+        },
+        {
+          "definition": "Water.",
+          "example": "Stop drinking all of my drizzle!"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To rain lightly.",
+          "example": "We had planned a picnic for Joe's birthday, but it ended up drizzling all day."
+        },
+        {
+          "definition": "To shed slowly in minute drops or particles.",
+          "example": ""
+        },
+        {
+          "definition": "To pour slowly and evenly, especially oil or honey in cooking.",
+          "example": "The recipe says to toss the salad and then drizzle olive oil on it."
+        }
+      ]
+    }
+  ]
+}

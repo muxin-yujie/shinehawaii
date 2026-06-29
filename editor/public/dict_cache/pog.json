@@ -1,0 +1,25 @@
+{
+  "word": "pog",
+  "phonetic": "/pɒɡ/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "(Twitch-speak) Awesome, excellent, remarkable.",
+          "example": "Dude, that was pog!"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "interjection",
+      "definitions": [
+        {
+          "definition": "(Twitch-speak) Used to denote excitement.",
+          "example": "I just got my paycheck for the month. Pog!"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "word": "pick up",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To lift; to grasp and raise.",
+          "example": "When you pick up the bag, make sure to support the bottom."
+        },
+        {
+          "definition": "To collect an object, especially in passing.",
+          "example": "Can you pick up a pint of milk on your way home?"
+        },
+        {
+          "definition": "To clean up; to return to an organized state.",
+          "example": "Aren't you going to pick up after yourself?"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An electronic device for detecting sound, vibration, etc., such as one fitted to an electric guitar or record player.",
+          "example": ""
+        },
+        {
+          "definition": "A pickup truck.",
+          "example": ""
+        },
+        {
+          "definition": "(usually attributive) Impromptu or ad hoc, especially of sports games and teams made up of randomly selected players.",
+          "example": "At lunch we had a game of pickup hockey."
+        }
+      ]
+    }
+  ]
+}

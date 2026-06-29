@@ -1,0 +1,50 @@
+{
+  "word": "overcast",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An outcast.",
+          "example": ""
+        },
+        {
+          "definition": "A cloud covering all of the sky from horizon to horizon; cloudy.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To overthrow.",
+          "example": ""
+        },
+        {
+          "definition": "To cover with cloud; to overshadow; to darken.",
+          "example": ""
+        },
+        {
+          "definition": "To make gloomy; to depress.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Covered with clouds; overshadowed; darkened; more than 90% covered by clouds.",
+          "example": ""
+        },
+        {
+          "definition": "In a state of depression; gloomy; melancholy.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

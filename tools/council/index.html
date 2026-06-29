@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>项目圆桌 — Language Tour</title>
+
+  <!-- LT fonts via Google CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Design tokens (match LT player) ── */
+    :root {
+      --f-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --f-quote: 'Cormorant Garamond', Georgia, 'STSong', serif;
+      --f-mono: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', sans-serif;
+      background: #FBF1E9;
+      color: #43222F;
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    #root { width: 100vw; height: 100vh; }
+
+    /* ── Scrollbar (LT style) ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(236,72,153,0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(236,72,153,0.32); }
+
+    :focus-visible { outline: 2px solid #EC4899; outline-offset: 2px; border-radius: 6px; }
+
+    /* ── Keyframes (shared with inline styles) ── */
+    @keyframes dPop {
+      from { transform: translateY(10px) scale(0.97); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* ── MD code blocks ── */
+    .council-md pre code { font-family: var(--f-mono), 'Cascadia Code', 'Fira Code', monospace; }
+
+    /* ── Markdown element styling ── */
+    .council-md h1, .council-md h2, .council-md h3, .council-md h4 { font-weight: 700; color: #43222F; }
+    .council-md h1 { font-size: 16px; margin: 10px 0 6px; }
+    .council-md h2 { font-size: 14.5px; margin: 9px 0 5px; }
+    .council-md h3 { font-size: 13.5px; font-weight: 600; color: #6A3F4D; margin: 8px 0 4px; }
+    .council-md p { margin: 0 0 6px; }
+    .council-md ul, .council-md ol { padding-left: 18px; margin: 4px 0 8px; }
+    .council-md li { margin-bottom: 3px; }
+    .council-md code { background: rgba(236,72,153,0.06); color: #DB2777; padding: 1px 6px; border-radius: 4px; font-size: 11.5px; font-family: var(--f-mono), monospace; }
+    .council-md pre { background: rgba(67,34,47,0.04); padding: 10px 14px; border-radius: 8px; overflow: auto; font-size: 11.5px; line-height: 1.6; margin: 6px 0 10px; border: 1px solid rgba(236,72,153,0.18); }
+    .council-md pre code { background: none; padding: 0; border-radius: 0; font-size: inherit; color: inherit; border: none; }
+    .council-md blockquote { border-left: 3px solid #F472B6; padding-left: 12px; margin: 6px 0 10px; color: #8A5F6A; font-style: italic; }
+    .council-md strong { color: #43222F; font-weight: 600; }
+    .council-md em { color: #6A3F4D; }
+    .council-md table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 11.5px; }
+    .council-md th { border-bottom: 2px solid rgba(236,72,153,0.18); padding: 6px 10px; text-align: left; font-weight: 600; color: #43222F; }
+    .council-md td { border-bottom: 1px solid rgba(150,110,95,0.12); padding: 5px 10px; color: #6A3F4D; }
+    .council-md hr { border: none; border-top: 1px solid rgba(150,110,95,0.14); margin: 12px 0; }
+    .council-md input[type="checkbox"] { margin-right: 6px; accent-color: #EC4899; }
+
+    /* ── Smooth links in MD ── */
+    .council-md a { color: #EC4899; text-decoration: underline; }
+    .council-md a:hover { color: #DB2777; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

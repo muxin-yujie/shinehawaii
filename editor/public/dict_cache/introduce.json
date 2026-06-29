@@ -1,0 +1,24 @@
+{
+  "word": "introduce",
+  "phonetic": "/ˌɪntɹəˈdjuːs/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/introduce-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "(of people) To cause (someone) to be acquainted (with someone else).",
+          "example": "Let me introduce you to my friends."
+        },
+        {
+          "definition": "To make (something or someone) known by formal announcement or recommendation.",
+          "example": "Let me introduce our guest speaker."
+        },
+        {
+          "definition": "To add (something) to a system, a mixture, or a container.",
+          "example": "Various pollutants were introduced into the atmosphere."
+        }
+      ]
+    }
+  ]
+}

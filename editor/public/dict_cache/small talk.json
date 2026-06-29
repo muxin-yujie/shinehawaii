@@ -1,0 +1,16 @@
+{
+  "word": "small talk",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/small%20talk-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Idle conversation, typically on innocuous or unimportant subjects, usually engaged in at social gatherings out of politeness.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "word": "shallow",
+  "phonetic": "/ˈʃaləʊ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/shallow-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A shallow portion of an otherwise deep body of water.",
+          "example": "The ship ran aground in an unexpected shallow."
+        },
+        {
+          "definition": "A fish, the rudd.",
+          "example": ""
+        },
+        {
+          "definition": "A costermonger's barrow.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To make or become less deep.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Having little depth; significantly less deep than wide.",
+          "example": "Saute the onions in a shallow pan."
+        },
+        {
+          "definition": "Extending not far downward.",
+          "example": "The water is shallow here."
+        },
+        {
+          "definition": "Concerned mainly with superficial matters.",
+          "example": "It was a glamorous but shallow lifestyle."
+        }
+      ]
+    }
+  ]
+}

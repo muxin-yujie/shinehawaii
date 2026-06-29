@@ -1,0 +1,29 @@
+{
+  "word": "shore",
+  "phonetic": "/ʃɔː/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/shore-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Land adjoining a non-flowing body of water, such as an ocean, lake or pond.",
+          "example": "lake shore;  bay shore;  gulf shore;  island shore;  mainland shore;  river shore;  estuary shore;  pond shore;  sandy shore;  rocky shore"
+        },
+        {
+          "definition": "(from the perspective of one on a body of water) Land, usually near a port.",
+          "example": "The passengers signed up for shore tours."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To set on shore.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

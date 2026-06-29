@@ -1,0 +1,24 @@
+{
+  "word": "complain",
+  "phonetic": "/kəmˈpleɪn/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/complain-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To express feelings of pain, dissatisfaction, or resentment.",
+          "example": "Joe was always complaining about the noise made by his neighbours."
+        },
+        {
+          "definition": "To make a formal accusation or bring a formal charge.",
+          "example": "They've complained about me to the police again."
+        },
+        {
+          "definition": "To creak or squeak, as a timber or wheel.",
+          "example": "the complaining bed-springs"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "word": "gear",
+  "phonetic": "/ɡɪə(ɹ)/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/gear-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Equipment or paraphernalia, especially that used for an athletic endeavor.",
+          "example": ""
+        },
+        {
+          "definition": "Clothing; garments.",
+          "example": ""
+        },
+        {
+          "definition": "Goods; property; household items.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To provide with gearing; to fit with gears in order to achieve a desired gear ratio.",
+          "example": ""
+        },
+        {
+          "definition": "To be in, or come into, gear.",
+          "example": ""
+        },
+        {
+          "definition": "To dress; to put gear on; to harness.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Great or fantastic",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

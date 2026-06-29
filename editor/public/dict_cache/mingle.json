@@ -1,0 +1,37 @@
+{
+  "word": "mingle",
+  "phonetic": "/ˈmɪŋ.ɡəl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/mingle-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A mixture.",
+          "example": ""
+        },
+        {
+          "definition": "The act of informally meeting numerous people in a group",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To intermix; to combine or join, as an individual or part, with other parts, but commonly so as to be distinguishable in the product",
+          "example": ""
+        },
+        {
+          "definition": "To associate or unite in a figurative way, or by ties of relationship",
+          "example": ""
+        },
+        {
+          "definition": "To cause or allow to intermarry",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

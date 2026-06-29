@@ -1,0 +1,50 @@
+{
+  "word": "flirt",
+  "phonetic": "/flɜːt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/flirt-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A sudden jerk; a quick throw or cast; a darting motion",
+          "example": ""
+        },
+        {
+          "definition": "Someone who flirts a lot or enjoys flirting; a flirtatious person.",
+          "example": ""
+        },
+        {
+          "definition": "An act of flirting.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To throw (something) with a jerk or sudden movement; to fling.",
+          "example": "They flirt water in each other's faces."
+        },
+        {
+          "definition": "To jeer at; to mock.",
+          "example": ""
+        },
+        {
+          "definition": "To dart about; to move with quick, jerky motions.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Pert; wanton",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "word": "lobby",
+  "phonetic": "/lɒbi/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An entryway or reception area; vestibule; passageway; corridor.",
+          "example": "I had to wait in the lobby for hours before seeing the doctor."
+        },
+        {
+          "definition": "That part of a hall of legislation not appropriated to the official use of the assembly.",
+          "example": ""
+        },
+        {
+          "definition": "A class or group of people who try to influence public officials; collectively, lobbyists.",
+          "example": "The influence of the tobacco lobby has decreased considerably in the US."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To attempt to influence (a public official or decision-maker) in favor of a specific opinion or cause.",
+          "example": "For years, pro-life groups have continued to lobby hard for restrictions on abortion."
+        }
+      ]
+    }
+  ]
+}

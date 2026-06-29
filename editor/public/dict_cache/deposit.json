@@ -1,0 +1,41 @@
+{
+  "word": "deposit",
+  "phonetic": "/dɪˈpɒzɪt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/deposit-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Sediment or rock that is not native to its present location or is different from the surrounding material. Sometimes refers to ore or gems.",
+          "example": ""
+        },
+        {
+          "definition": "That which is placed anywhere, or in anyone's hands, for safekeeping; something entrusted to the care of another.",
+          "example": ""
+        },
+        {
+          "definition": "Money placed in an account.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To lay down; to place; to put.",
+          "example": "A crocodile deposits her eggs in the sand."
+        },
+        {
+          "definition": "To lay up or away for safekeeping; to put up; to store.",
+          "example": "to deposit goods in a warehouse"
+        },
+        {
+          "definition": "To entrust one's assets to the care of another. Sometimes done as collateral.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "word": "duke",
+  "phonetic": "/djuːk/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/duke-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The male ruler of a duchy (female equivalent: duchess).",
+          "example": ""
+        },
+        {
+          "definition": "The sovereign of a small state.",
+          "example": ""
+        },
+        {
+          "definition": "A high title of nobility; the male holder of a dukedom.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To hit or beat with the fists.",
+          "example": ""
+        },
+        {
+          "definition": "To give cash to; to give a tip to.",
+          "example": "I duked him twenty dollars."
+        }
+      ]
+    }
+  ]
+}

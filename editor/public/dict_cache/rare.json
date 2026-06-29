@@ -1,0 +1,33 @@
+{
+  "word": "rare",
+  "phonetic": "[ɹɜɹ]",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/rare-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A scarce or uncommon item.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Very uncommon; scarce.",
+          "example": "Black pearls are very rare and therefore very valuable."
+        },
+        {
+          "definition": "(of a gas) Thin; of low density.",
+          "example": ""
+        },
+        {
+          "definition": "Good; enjoyable.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

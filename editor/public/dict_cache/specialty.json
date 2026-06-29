@@ -1,0 +1,24 @@
+{
+  "word": "specialty",
+  "phonetic": "/ˈspɛʃəlti/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/specialty-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "That in which one specializes; a chosen expertise or talent.",
+          "example": "They cook well overall, but their true specialty is pasta."
+        },
+        {
+          "definition": "Particularity.",
+          "example": ""
+        },
+        {
+          "definition": "A particular or peculiar case.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

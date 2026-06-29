@@ -1,0 +1,24 @@
+{
+  "word": "noisy",
+  "phonetic": "/ˈnɔːɪzɪ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/noisy-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Making a noise, especially a loud unpleasant sound",
+          "example": "the noisy crowd."
+        },
+        {
+          "definition": "Full of noise.",
+          "example": "a noisy bar"
+        },
+        {
+          "definition": "Unpleasant-looking and causing unwanted attention",
+          "example": "noisy clothes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "word": "humid",
+  "phonetic": "/ˈhjuːmɪd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/humid-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Containing perceptible moisture (usually describing air or atmosphere); damp; moist; somewhat wet or watery.",
+          "example": "humid earth"
+        }
+      ]
+    }
+  ]
+}

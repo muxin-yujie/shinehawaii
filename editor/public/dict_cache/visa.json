@@ -1,0 +1,25 @@
+{
+  "word": "visa",
+  "phonetic": "/ˈviː.sə/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A permit to enter and leave a country, normally issued by the authorities of the country to be visited.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To endorse (a passport, etc.).",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

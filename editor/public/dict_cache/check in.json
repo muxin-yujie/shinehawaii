@@ -1,0 +1,24 @@
+{
+  "word": "check in",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To announce or record one's own arrival at a hotel, airport etc.",
+          "example": "We got to the hotel last night and checked in at the front desk."
+        },
+        {
+          "definition": "To verify a person's information and record their arrival, such as at a hotel, airport, etc.",
+          "example": "The clerk checked us in at the front desk."
+        },
+        {
+          "definition": "To contact another person in order to keep the other person informed of one's situation.",
+          "example": "Kelly has to check in with her parole officer today."
+        }
+      ]
+    }
+  ]
+}

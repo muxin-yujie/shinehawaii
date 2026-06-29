@@ -1,0 +1,24 @@
+{
+  "word": "horizon",
+  "phonetic": "/həˈɹaɪzən/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/horizon-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The visible horizontal line or point (in all directions) that appears to connect the Earth to the sky.",
+          "example": "A tall building was visible on the horizon."
+        },
+        {
+          "definition": "The range or limit of one's knowledge, experience or interest; a boundary or threshold.",
+          "example": "Some students take a gap year after finishing high school to broaden their horizons."
+        },
+        {
+          "definition": "The range or limit of any dimension in which one exists.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

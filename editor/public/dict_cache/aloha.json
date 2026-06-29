@@ -1,0 +1,28 @@
+{
+  "word": "aloha",
+  "phonetic": "/əˈləʊ.(h)ə/",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Good wishes, love.",
+          "example": ""
+        },
+        {
+          "definition": "An utterance of aloha (see Interjection, below).",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "interjection",
+      "definitions": [
+        {
+          "definition": "Expressing good wishes when greeting or parting from someone; hello; goodbye.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

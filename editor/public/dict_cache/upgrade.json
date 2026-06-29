@@ -1,0 +1,50 @@
+{
+  "word": "upgrade",
+  "phonetic": "/ˈʌp.ɡɹeɪd/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An upward grade or slope.",
+          "example": ""
+        },
+        {
+          "definition": "An improved component or replacement item, usually applied to technology",
+          "example": "With my phone company, I get a free upgrade every twelve months if I keep topping up 10 pounds a month."
+        },
+        {
+          "definition": "An improvement",
+          "example": "The remarried couples among my friends often joked that their divorce and remarriage amounted to an upgrade."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To improve, usually applied to technology, generally by complete replacement of one or more components",
+          "example": "When you upgrade your standard of living, you become addicted to that standard of living."
+        },
+        {
+          "definition": "To replace with something better.",
+          "example": "I had to upgrade my anti-virus software to protect my computer from the newer threats."
+        },
+        {
+          "definition": "To improve the equipment or furnishings of or services rendered to",
+          "example": "They upgraded him to the latest model."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "Up a slope or grade.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

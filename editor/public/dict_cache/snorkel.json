@@ -1,0 +1,29 @@
+{
+  "word": "snorkel",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/snorkel-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A hollow tube, held in the mouth, or mounted on and opening into a diving mask, used by swimmers for breathing underwater.",
+          "example": ""
+        },
+        {
+          "definition": "A retractable tube fitted in diesel-engine submarines to allow sufficient ventilation that the engines may be used at periscope depth.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To use a snorkel.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

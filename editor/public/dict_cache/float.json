@@ -1,0 +1,41 @@
+{
+  "word": "float",
+  "phonetic": "/fləʊt/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/float-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A buoyant device used to support something in water or another liquid.",
+          "example": "Attach the float and the weight to the fishing line, above the hook."
+        },
+        {
+          "definition": "A mass of timber or boards fastened together, and conveyed down a stream by the current; a raft.",
+          "example": ""
+        },
+        {
+          "definition": "A float board.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "Of an object or substance, to be supported by a liquid of greater density than the object so as that part of the object or substance remains above the surface.",
+          "example": "The boat floated on the water."
+        },
+        {
+          "definition": "To cause something to be suspended in a liquid of greater density.",
+          "example": "to float a boat"
+        },
+        {
+          "definition": "To be capable of floating.",
+          "example": "Oil floats on vinegar."
+        }
+      ]
+    }
+  ]
+}

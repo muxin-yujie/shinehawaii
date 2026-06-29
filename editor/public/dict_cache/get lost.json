@@ -1,0 +1,33 @@
+{
+  "word": "get lost",
+  "phonetic": "",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/get%20lost-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To lose one's way.",
+          "example": "Don't you have a map? How did we get lost?"
+        },
+        {
+          "definition": "To be absent, to seem to be absent.",
+          "example": "The violins get lost with the rest of the music."
+        },
+        {
+          "definition": "(usually in imperative and reported speech) To exit from the scene.",
+          "example": "I don't want to have to tell you again: Get lost!"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "interjection",
+      "definitions": [
+        {
+          "definition": "(dismissal) Used to rudely tell somebody to go away or leave one alone.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

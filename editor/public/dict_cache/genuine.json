@@ -1,0 +1,20 @@
+{
+  "word": "genuine",
+  "phonetic": "/ˈdʒɛnjuːˌaɪn/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/genuine-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Belonging to, or proceeding from the original stock; native",
+          "example": ""
+        },
+        {
+          "definition": "Not counterfeit, spurious, false, or adulterated",
+          "example": "a genuine text;  a genuine production;  genuine materials; genuine friendship"
+        }
+      ]
+    }
+  ]
+}

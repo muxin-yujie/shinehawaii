@@ -1,0 +1,58 @@
+{
+  "word": "trust",
+  "phonetic": "/trʊst/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/trust-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Confidence in or reliance on some person or quality.",
+          "example": "He needs to regain her trust if he is ever going to win her back."
+        },
+        {
+          "definition": "Dependence upon something in the future; hope.",
+          "example": ""
+        },
+        {
+          "definition": "Confidence in the future payment for goods or services supplied; credit.",
+          "example": "I was out of cash, but the landlady let me have it on trust."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To place confidence in; to rely on, to confide, or have faith, in.",
+          "example": "We cannot trust anyone who deceives us."
+        },
+        {
+          "definition": "To give credence to; to believe; to credit.",
+          "example": ""
+        },
+        {
+          "definition": "To hope confidently; to believe (usually with a phrase or infinitive clause as the object)",
+          "example": "I trust you have cleaned your room?"
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Secure, safe.",
+          "example": ""
+        },
+        {
+          "definition": "Faithful, dependable.",
+          "example": ""
+        },
+        {
+          "definition": "Of or relating to a trust.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "word": "carry-on",
+  "phonetic": "",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "That luggage or baggage which is taken onto an airplane with a passenger, rather than checked.",
+          "example": "Do you think they'll accept my ski poles as carry-on?"
+        },
+        {
+          "definition": "An activity that is done in an excessively excitable or anxious manner.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Taken onto an airplane with a passenger, rather than checked.",
+          "example": "It's a compact suitcase, but it makes a good carry-on bag."
+        }
+      ]
+    }
+  ]
+}

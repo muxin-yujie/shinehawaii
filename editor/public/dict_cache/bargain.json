@@ -1,0 +1,37 @@
+{
+  "word": "bargain",
+  "phonetic": "/-ɡɪn/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/bargain-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An agreement between parties concerning the sale of property; or a contract by which one party binds himself to transfer the right to some property for a consideration, and the other party binds himself to receive the property and pay the consideration.",
+          "example": ""
+        },
+        {
+          "definition": "An agreement or stipulation; mutual pledge.",
+          "example": ""
+        },
+        {
+          "definition": "An item purchased for significantly less than the usual, or recommended, price",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To make a bargain; to make a deal or contract for the exchange of property or services; to negotiate",
+          "example": "They had to bargain for a few minutes to get a decent price for the rug."
+        },
+        {
+          "definition": "To transfer for a consideration; to barter; to trade",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "word": "surfing",
+  "phonetic": "/ˈsɝfɪŋ/",
+  "audio": "",
+  "meanings": [
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To ride a wave, usually on a surfboard.",
+          "example": ""
+        },
+        {
+          "definition": "To browse the Internet, television, etc.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "The pastime or sport of riding surf on a surfboard.",
+          "example": ""
+        },
+        {
+          "definition": "The activity of browsing the Internet.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

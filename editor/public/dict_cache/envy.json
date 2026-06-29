@@ -1,0 +1,41 @@
+{
+  "word": "envy",
+  "phonetic": "/ˈɛnvi/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/envy-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Resentful desire of something possessed by another or others (but not limited to material possessions).",
+          "example": ""
+        },
+        {
+          "definition": "An object of envious notice or feeling.",
+          "example": ""
+        },
+        {
+          "definition": "Hatred, enmity, ill-feeling.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To feel displeasure or hatred towards (someone) for their good fortune or possessions.",
+          "example": ""
+        },
+        {
+          "definition": "To have envious feelings (at).",
+          "example": ""
+        },
+        {
+          "definition": "To give (something) to (someone) grudgingly or reluctantly; to begrudge.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

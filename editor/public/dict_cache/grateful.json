@@ -1,0 +1,20 @@
+{
+  "word": "grateful",
+  "phonetic": "/ˈɡɹeɪtfəl/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/grateful-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Appreciative; thankful.",
+          "example": "I'm grateful that you helped me out."
+        },
+        {
+          "definition": "Pleasing, welcome.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

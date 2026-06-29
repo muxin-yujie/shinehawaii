@@ -1,0 +1,58 @@
+{
+  "word": "cheers",
+  "phonetic": "/tʃɪəz/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/cheers-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A cheerful attitude; happiness; a good, happy, or positive mood.",
+          "example": ""
+        },
+        {
+          "definition": "That which promotes good spirits or cheerfulness; provisions prepared for a feast; entertainment.",
+          "example": "a table loaded with good cheer"
+        },
+        {
+          "definition": "A cry expressing joy, approval or support such as \"hurray\".",
+          "example": "A cheer rose from the crowd."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To gladden; to make cheerful; often with up.",
+          "example": "We were cheered by the offer of a cup of tea."
+        },
+        {
+          "definition": "To infuse life, courage, animation, or hope, into; to inspirit; to solace or comfort.",
+          "example": ""
+        },
+        {
+          "definition": "To applaud or encourage with cheers or shouts.",
+          "example": "The crowd cheered in support of the athletes."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "interjection",
+      "definitions": [
+        {
+          "definition": "A common toast used when drinking in company.",
+          "example": ""
+        },
+        {
+          "definition": "Goodbye, especially as a sign-off in an email or after writing a comment.",
+          "example": ""
+        },
+        {
+          "definition": "Thank you",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

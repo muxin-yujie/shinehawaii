@@ -1,0 +1,33 @@
+{
+  "word": "barren",
+  "phonetic": "/ˈbæɹən/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/barren-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "An area of low fertility and habitation, a desolate place.",
+          "example": "The pine barrens are a site lonely enough to suit any hermit."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Unable to bear children; sterile.",
+          "example": "I silently wept as my daughter's husband rejected her. What would she do now that she was no longer a maiden but also barren?"
+        },
+        {
+          "definition": "Of poor fertility, infertile; not producing vegetation.",
+          "example": ""
+        },
+        {
+          "definition": "Bleak.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

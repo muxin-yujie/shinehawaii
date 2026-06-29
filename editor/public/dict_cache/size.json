@@ -1,0 +1,41 @@
+{
+  "word": "size",
+  "phonetic": "/saɪz/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/size-us.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "(obsolete outside dialectal) An assize.",
+          "example": ""
+        },
+        {
+          "definition": "A regulation determining the amount of money paid in fees, taxes etc.",
+          "example": ""
+        },
+        {
+          "definition": "A fixed standard for the magnitude, quality, quantity etc. of goods, especially food and drink.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To adjust the size of; to make a certain size.",
+          "example": ""
+        },
+        {
+          "definition": "To classify or arrange by size.",
+          "example": ""
+        },
+        {
+          "definition": "To approximate the dimensions, estimate the size of.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

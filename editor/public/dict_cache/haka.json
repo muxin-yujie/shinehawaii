@@ -1,0 +1,25 @@
+{
+  "word": "haka",
+  "phonetic": "/ˈhɐːkɘ/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/haka-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A group dance of New Zealand's Maori people featuring rhythmic chanting, vigorous facial and arm movements, and foot stamping. Traditionally a war dance, today it is also performed to welcome guests, as a mark of respect at occasions such as commemorations and funerals, as a challenge to opposing teams at sports events, and for artistic purposes.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To perform the haka.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

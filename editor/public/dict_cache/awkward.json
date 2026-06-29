@@ -1,0 +1,42 @@
+{
+  "word": "awkward",
+  "phonetic": "/ˈɑkwɚd/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/awkward-au.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "Someone or something that is awkward.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Lacking dexterity in the use of the hands, or of instruments.",
+          "example": "John was awkward at performing the trick. He'll have to practice to improve."
+        },
+        {
+          "definition": "Not easily managed or effected; embarrassing.",
+          "example": "An awkward silence had fallen."
+        },
+        {
+          "definition": "Lacking social skills, or uncomfortable with social interaction.",
+          "example": "I'm very awkward at parties."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adverb",
+      "definitions": [
+        {
+          "definition": "In a backwards direction.",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}

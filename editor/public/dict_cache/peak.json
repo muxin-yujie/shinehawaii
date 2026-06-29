@@ -1,0 +1,58 @@
+{
+  "word": "peak",
+  "phonetic": "/piːk/",
+  "audio": "https://api.dictionaryapi.dev/media/pronunciations/en/peak-uk.mp3",
+  "meanings": [
+    {
+      "partOfSpeech": "noun",
+      "definitions": [
+        {
+          "definition": "A point; the sharp end or top of anything that terminates in a point; as, the peak, or front, of a cap.",
+          "example": ""
+        },
+        {
+          "definition": "The highest value reached by some quantity in a time period.",
+          "example": "The stock market reached a peak in September 1929."
+        },
+        {
+          "definition": "The top, or one of the tops, of a hill, mountain, or range, ending in a point.",
+          "example": "They reached the peak after 8 hours of climbing."
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "verb",
+      "definitions": [
+        {
+          "definition": "To reach a highest degree or maximum.",
+          "example": "Historians argue about when the Roman Empire began to peak and ultimately decay."
+        },
+        {
+          "definition": "To rise or extend into a peak or point; to form, or appear as, a peak.",
+          "example": ""
+        },
+        {
+          "definition": "To raise the point of (a gaff) closer to perpendicular.",
+          "example": ""
+        }
+      ]
+    },
+    {
+      "partOfSpeech": "adjective",
+      "definitions": [
+        {
+          "definition": "Maximal, maximally quintessential or representative; constituting the culmination of",
+          "example": ""
+        },
+        {
+          "definition": "Bad",
+          "example": ""
+        },
+        {
+          "definition": "Unlucky; unfortunate",
+          "example": ""
+        }
+      ]
+    }
+  ]
+}
