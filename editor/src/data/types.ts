@@ -322,7 +322,7 @@ export interface SceneElement {
   showWhen?: ActionRuleCondition[];
 
   // end_event
-  routeAction: 'next_event' | 'return_map'; // 事件结束后：流转到指定事件 / 回到地图
+  routeAction: 'next_event' | 'return_map' | 'ending'; // 事件结束后：流转到指定事件 / 回到地图 / 结局
   targetEventId: string;      // routeAction=next_event 时，指定流转到哪个事件
 }
 

@@ -105,28 +105,201 @@ function migrateMainFlow(scene: ScenePrompt, report: MigrationReport): MainFlowN
     nodes.push({ id: nodeId, kind: 'room', roomId: room.id });
   }
 
-  // 连接：旧 next_scene_id → nextNodeId（只处理主流程 Block）
-  for (const b of blocks) {
-    if ((b as any).positionVariantId) continue;
-    const srcNodeId = blockIdToNodeId.get(b.id);
-    if (!srcNodeId) continue;
+    // Connect old next_scene_id to nextNodeId (handles choice branches + element-level jumps)
+    for (const b of blocks) {
+      if ((b as any).positionVariantId) continue;
+      const srcNodeId = blockIdToNodeId.get(b.id);
+      if (!srcNodeId) continue;
 
-    // 找到该 Block 最后一个元素的 next_scene_id
-    const lastEl = (b.elements || []).slice(-1)[0];
-    const targetScenId = lastEl?.next_scene_id || (b as any).next_scene_id;
-    if (targetScenId) {
-      const targetBlock = resolveBlockTarget(blocks, targetScenId);
-      if (targetBlock) {
-        const tgtNodeId = blockIdToNodeId.get(targetBlock.id);
-        if (tgtNodeId && nodes.find(n => n.id === srcNodeId)) {
-          (nodes.find(n => n.id === srcNodeId) as any).nextNodeId = tgtNodeId;
+      // Detect branching choices (options with different next_scene_id targets)
+      const choiceEls = (b.elements || []).filter(e => e.type === 'choice' && (e.choiceOptions || []).length > 0);
+      const branchingChoice = choiceEls.find(el => {
+        const targets = (el.choiceOptions || []).map((o: any) => o.next_scene_id).filter(Boolean);
+        return new Set(targets).size >= 2;
+      });
+
+      if (branchingChoice) {
+        // Branching choice: create choice_branch node
+        const branchNodeId = stableId('choice_branch', b.id);
+        const options = (branchingChoice.choiceOptions || []).filter((o: any) => o.next_scene_id);
+        const branchPaths = options.map((opt: any) => {
+          const tgtBlock = resolveBlockTarget(blocks, opt.next_scene_id);
+          const tgtNodeId = tgtBlock ? blockIdToNodeId.get(tgtBlock.id) : undefined;
+          return {
+            id: stableId('branch_path', opt.id || opt.next_scene_id),
+            label: opt.text || '',
+            weight: 1,
+            steps: tgtNodeId ? [{ type: 'block' as const, blockId: tgtBlock!.id }] : [],
+          };
+        });
+        nodes.push({
+          id: branchNodeId,
+          kind: 'choice_branch',
+          sourceBlockId: b.id,
+          sourceChoiceId: branchingChoice.id || '',
+          branches: branchPaths,
+          merge: { type: 'next_main_step' as const },
+        } as any);
+        report.createdMainFlowNodes++;
+        (nodes.find(n => n.id === srcNodeId) as any).nextNodeId = branchNodeId;
+      } else {
+        // Linear: find first element with next_scene_id (prioritize lastEl)
+        const lastEl = (b.elements || []).slice(-1)[0];
+        const targetScenId = lastEl?.next_scene_id
+          || (b.elements || []).filter((e: any) => e.type !== 'choice').slice(-1)[0]?.next_scene_id
+          || (b as any).next_scene_id;
+        if (targetScenId) {
+          const targetBlock = resolveBlockTarget(blocks, targetScenId);
+          if (targetBlock) {
+            const tgtNodeId = blockIdToNodeId.get(targetBlock.id);
+            if (tgtNodeId && nodes.find(n => n.id === srcNodeId)) {
+              (nodes.find(n => n.id === srcNodeId) as any).nextNodeId = tgtNodeId;
+            }
+          }
         }
       }
     }
-  }
+
 
   report.createdMainFlowNodes = nodes.length;
   return nodes;
+}
+
+export interface RebuildReport {
+  blockCount: number;
+  nodeCount: number;
+  warnings: string[];
+  errors: string[];
+}
+
+export interface LegacyFlowAuditReport {
+  detachedNonRoomBlocks: Array<{ blockId: string; sceneName: string }>;
+  elementNextSceneRefs: Array<{ blockId: string; sceneName: string; elementId: string; elementType: string; targetSceneId: string }>;
+  choiceElementNextSceneRefs: Array<{ blockId: string; sceneName: string; elementId: string; targetSceneId: string }>;
+}
+
+export function auditLegacyFlowSurface(scene: ScenePrompt): LegacyFlowAuditReport {
+  const blocks = scene.sceneBlocks || [];
+  const nonRoomBlocks = blocks.filter((b: any) => !b.positionVariantId);
+  const mainFlowBlockIds = new Set(
+    ((scene.mainFlowNodes || []) as any[])
+      .filter((n: any) => n.kind === 'block' && n.blockId)
+      .map((n: any) => n.blockId)
+  );
+
+  const detachedNonRoomBlocks = nonRoomBlocks
+    .filter((b: any) => !mainFlowBlockIds.has(b.id))
+    .map((b: any) => ({
+      blockId: b.id,
+      sceneName: b.scene_name || b.id,
+    }));
+
+  const elementNextSceneRefs: LegacyFlowAuditReport['elementNextSceneRefs'] = [];
+  const choiceElementNextSceneRefs: LegacyFlowAuditReport['choiceElementNextSceneRefs'] = [];
+
+  for (const block of nonRoomBlocks) {
+    for (const el of (block.elements || []) as any[]) {
+      if (!el?.next_scene_id) continue;
+      if (el.type === 'choice') {
+        choiceElementNextSceneRefs.push({
+          blockId: block.id,
+          sceneName: block.scene_name || block.id,
+          elementId: el.id || '',
+          targetSceneId: el.next_scene_id,
+        });
+        continue;
+      }
+
+      elementNextSceneRefs.push({
+        blockId: block.id,
+        sceneName: block.scene_name || block.id,
+        elementId: el.id || '',
+        elementType: el.type || 'unknown',
+        targetSceneId: el.next_scene_id,
+      });
+    }
+  }
+
+  return {
+    detachedNonRoomBlocks,
+    elementNextSceneRefs,
+    choiceElementNextSceneRefs,
+  };
+}
+
+export function rebuildSceneMainFlow(sceneInput: ScenePrompt): { scene: ScenePrompt; report: RebuildReport } {
+  const scene = JSON.parse(JSON.stringify(sceneInput)) as ScenePrompt;
+  const blocks = scene.sceneBlocks || [];
+  const nonRoomBlocks = blocks.filter((b: any) => !b.positionVariantId);
+  const report: RebuildReport = { blockCount: nonRoomBlocks.length, nodeCount: 0, warnings: [], errors: [] };
+
+  try {
+    const migrationReport = emptyReport();
+    const nodes = migrateMainFlow(scene, migrationReport);
+    scene.mainFlowNodes = nodes;
+    report.nodeCount = nodes.length;
+
+    for (const w of migrationReport.warnings) report.warnings.push(w);
+    for (const m of migrationReport.manualActions) report.warnings.push(m);
+
+    const reachableBlockIds = new Set<string>();
+    for (const n of nodes) {
+      if (n.kind === 'block') reachableBlockIds.add(n.blockId);
+    }
+    for (const b of nonRoomBlocks) {
+      if (!reachableBlockIds.has(b.id)) {
+        report.warnings.push(`Block "${b.scene_name || b.id}" 未加入主流程`);
+      }
+    }
+
+    const nodeIds = new Set(nodes.map(n => n.id));
+    for (const n of nodes) {
+      if ((n as any).nextNodeId && !nodeIds.has((n as any).nextNodeId)) {
+        report.warnings.push(`节点 "${n.id}" 的 nextNodeId 目标 "${(n as any).nextNodeId}" 不存在`);
+      }
+      if ((n as any).nextNodeId === n.id) {
+        report.errors.push(`节点 "${n.id}" 的 nextNodeId 指向自己`);
+      }
+    }
+
+    for (const b of nonRoomBlocks) {
+      let hasChoice = false, hasRandom = false;
+      for (const el of (b.elements || [])) {
+        if (el.type === 'choice' && (el as any).choiceMode !== 'menu' && ((el as any).choiceOptions || []).length > 0) {
+          for (const opt of (el as any).choiceOptions) {
+            if (!opt.next_scene_id) continue;
+            if (opt.next_scene_id === b.id || opt.next_scene_id === b.scene_id) {
+              report.errors.push(`Block "${b.scene_name || b.id}" 的选项「${opt.text || '?'}」目标指向自己`);
+              continue;
+            }
+            const tgt = resolveBlockTarget(blocks, opt.next_scene_id);
+            if (!tgt) report.warnings.push(`Block "${b.scene_name || b.id}" 的选项「${opt.text || '?'}」目标 Block 不存在`);
+            hasChoice = true;
+          }
+        }
+      }
+      if ((b.branches || []).length > 0) {
+        for (const br of (b.branches || [])) {
+          if (!br.next_scene_id) continue;
+          if (br.next_scene_id === b.id || br.next_scene_id === b.scene_id) {
+            report.errors.push(`Block "${b.scene_name || b.id}" 的随机分支目标指向自己`);
+            continue;
+          }
+          const tgt = resolveBlockTarget(blocks, br.next_scene_id);
+          if (!tgt) report.warnings.push(`Block "${b.scene_name || b.id}" 的随机分支目标不存在`);
+          hasRandom = true;
+        }
+      }
+      if (hasChoice && hasRandom) {
+        report.warnings.push(`Block "${b.scene_name || b.id}" 同时存在玩家选项和随机分支`);
+      }
+    }
+
+  } catch (e: any) {
+    report.errors.push(`重建失败：${e.message}`);
+  }
+
+  return { scene, report };
 }
 
 // ═══════════════════════ Migration: Rooms, Positions, Variants ═══════════════════════
@@ -428,3 +601,4 @@ export function logMigrationReport(report: MigrationReport): void {
   for (const f of report.fatalErrors) console.error(`  ❌ 致命: ${f}`);
   console.groupEnd();
 }
+

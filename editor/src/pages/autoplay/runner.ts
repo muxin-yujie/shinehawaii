@@ -9,7 +9,7 @@
 import { generateNpcReply } from '../../data/ai-generate';
 import type { NpcReply } from '../../data/ai-generate';
 import type { SceneElement, Character } from '../../data/types';
-import { FAREWELL_LIST_SORTED } from '../../data/farewellKeywords';
+import { FAREWELL_LIST_SORTED } from '../../../../shared/farewellKeywords';
 import type { Persona } from './personas';
 import { generatePlayerReply } from './sim-player';
 import { matchesAnyKeyword } from '../../../../shared/keyLineMatch.js';

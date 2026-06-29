@@ -755,8 +755,11 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
 
               {/* completionAction */}
               {(
-                <div style={{ marginTop:12,paddingTop:10,borderTop:'1px solid #eee' }}>
-                  <label style={{fontSize:10,fontWeight:600,color:'#7C3AED'}}>🔄 Block 完成后</label>
+                <div style={{ marginTop:12,paddingTop:10,borderTop:'1px solid #eee', opacity: activeBlock.positionVariantId ? 1 : 0.55 }}>
+                  <div style={{display:'flex',alignItems:'center',gap:6}}>
+                    <label style={{fontSize:10,fontWeight:600,color:'#7C3AED'}}>🔄 Block 完成后</label>
+                    {!activeBlock.positionVariantId && <span style={{fontSize:8,color:'#92400E',background:'#FEF3C7',padding:'1px 6px',borderRadius:4,fontWeight:600}}>Compat · Legacy</span>}
+                  </div>
                   <select value={activeBlock.completionAction?.type||''} onChange={e=>{
                     const t=e.target.value;
                     const action:any = t==='hold'?{type:'hold'}:t==='next_block'?{type:'next_block',targetBlockId:''}:t==='choice_branch'?{type:'choice_branch',targetBlockId:''}:t==='random_branch'?{type:'random_branch',targetBlockId:''}:t==='return_position'?{type:'return_position'}:t==='leave_room'?{type:'leave_room'}:undefined;

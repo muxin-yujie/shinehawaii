@@ -12,8 +12,8 @@
     "desktop:build": "vite build && electron-builder"
   },
   "dependencies": {
-    "@imgly/background-removal": "^1.7.0",
-    "marked": "^18.0.3",
+    
+"marked": "^18.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "undici": "^8.2.0",

@@ -16,7 +16,7 @@
  */
 
 import { matchesAnyKeyword } from '../shared/keyLineMatch.js';
-import { FAREWELL_LIST_SORTED } from '../shared/farewellKeywords.js';
+import { FAREWELL_LIST_SORTED } from '../shared/farewellKeywords.ts';
 import { evaluateCondition } from '../shared/conditionEvaluator.js';
 
 // ═══════════════════════════════ Action Engine ═══════════════════════════════

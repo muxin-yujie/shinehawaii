@@ -322,7 +322,16 @@ export const ElementEditor: React.FC<{
                 {el.type === 'choice' && (
                   <div>
                     <div style={{ display:'flex',justifyContent:'space-between',marginBottom:4 }}>
-                      <span style={{ fontSize:10,fontWeight:600,color:'#999' }}>选项</span>
+                      <div style={{display:'flex',alignItems:'center',gap:6}}>
+                        <span style={{ fontSize:10,fontWeight:600,color:'#999' }}>选项</span>
+                        {(() => {
+                          const targets = new Set((el.choiceOptions||[]).map(o => o.next_scene_id).filter(Boolean));
+                          const isBranch = targets.size >= 2;
+                          return isBranch
+                            ? <span style={{fontSize:7,color:'#DC2626',background:'#FEE2E2',padding:'1px 5px',borderRadius:4,fontWeight:700}}>BRANCH</span>
+                            : <span style={{fontSize:7,color:'#16A34A',background:'#DCFCE7',padding:'1px 5px',borderRadius:4,fontWeight:700}}>LINEAR</span>;
+                        })()}
+                      </div>
                       <button onClick={() => updateElement({...el, choiceOptions: [...(el.choiceOptions||[]), {id:idGen('ch'),text:'',next_scene_id:''}] })}
                         style={{ border:0,background:'none',fontSize:14,color:'#FF69B4',cursor:'pointer' }}>+</button>
                     </div>
@@ -365,8 +374,9 @@ export const ElementEditor: React.FC<{
                 {el.type === 'end_event' && (
                   <>
                     <div className="fg"><label>🚪 事件结束后的去向</label>
-                      <select value={el.routeAction} onChange={e => updateElement({...el, routeAction: e.target.value as 'next_event' | 'return_map'})}>
+                      <select value={el.routeAction} onChange={e => updateElement({...el, routeAction: e.target.value as 'next_event' | 'return_map' | 'ending'})}>
                         <option value="next_event">▶ 流转到指定事件（紧接着继续）</option>
+                        <option value="ending">🏁 进入结局</option>
                         <option value="return_map">🗺️ 回到地图（自由探索）</option>
                       </select>
                     </div>
@@ -381,7 +391,11 @@ export const ElementEditor: React.FC<{
                       </div>
                     )}
                     <div style={{fontSize:10,color:'#888',marginTop:4}}>
-                      {el.routeAction === 'next_event' ? '事件结束后直接进入指定事件，不中断。' : '事件结束后回到自由移动界面。后续事件（nextEventIds）会在日程中解锁。'}
+                      {el.routeAction === 'next_event'
+                        ? '事件结束后直接进入指定事件，不中断。'
+                        : el.routeAction === 'ending'
+                          ? '事件结束后进入结局阶段。'
+                          : '事件结束后回到自由移动界面。后续事件（nextEventIds）会在日程中解锁。'}
                     </div>
                   </>
                 )}
