@@ -4,7 +4,7 @@ export function createSceneFlowRuntime(config: {
   positions: Array<{ id: string; roomId: string; name: string; mapX: number; mapY: number; unlockConditions?: any[] }>;
   variants: Array<{ id: string; positionId: string; isDefault: boolean; conditions?: any[]; entryBlockId?: string }>;
   connections: Array<{ id: string; roomId: string; fromPositionId: string; toPositionId: string; direction: string; conditions?: any[] }>;
-  mainFlowNodes: Array<{ id: string; kind: 'block' | 'room'; blockId?: string; roomId?: string; nextNodeId?: string }>;
+  mainFlowNodes: Array<{ id: string; kind: string; blockId?: string; roomId?: string; nextNodeId?: string; branches?: any[]; sourceBlockId?: string; sourceElementId?: string }>;
   onRoomCompleted: (result: { type: string; roomId: string }) => void;
   onStateChanged: () => void;
 }): {

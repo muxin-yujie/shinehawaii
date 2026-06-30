@@ -20,15 +20,6 @@ export function getBlockStartGlobalIndexBySceneId(
   return globalIdx;
 }
 
-export function getNextNonRoomIndexFromElement(
-  blocks: SceneTargetLike[],
-  element: NextSceneElementLike | null | undefined,
-  fallbackIndex: number
-) {
-  const targetIdx = getBlockStartGlobalIndexBySceneId(blocks, element?.next_scene_id);
-  return targetIdx ?? fallbackIndex;
-}
-
 export function isLastElementOfBlock(
   blockForElement: number[],
   elementsLength: number,

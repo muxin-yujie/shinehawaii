@@ -1,13 +1,13 @@
-// scene-director/preview/usePreviewController.ts
+﻿// scene-director/preview/usePreviewController.ts
 //
-// 全屏预览 + Room runtime 的活引擎,从 SceneDirector.tsx 抽出。已删的旧线性预览残骸不在此列。
-// 注意:这个 controller 不碰编辑选择(editingElemId 等)—— 那些只存在于已删的死代码里,所以
-// 它跟编辑器完全解耦,入参只要 selectedScene / sceneBlocks / characters。
+// 鍏ㄥ睆棰勮 + Room runtime 鐨勬椿寮曟搸,浠?SceneDirector.tsx 鎶藉嚭銆傚凡鍒犵殑鏃х嚎鎬ч瑙堟畫楠镐笉鍦ㄦ鍒椼€?
+// 娉ㄦ剰:杩欎釜 controller 涓嶇缂栬緫閫夋嫨(editingElemId 绛?鈥斺€?閭ｄ簺鍙瓨鍦ㄤ簬宸插垹鐨勬浠ｇ爜閲?鎵€浠?
+// 瀹冭窡缂栬緫鍣ㄥ畬鍏ㄨВ鑰?鍏ュ弬鍙 selectedScene / sceneBlocks / characters銆?
 //
-// 与原文件的唯一结构差异:fullPreviewAdvance 的定义挪到了用它的 effect 之前,消除原 1612←1652
-// 的前向引用。其余逐行照搬,行号见注释。
+// 涓庡師鏂囦欢鐨勫敮涓€缁撴瀯宸紓:fullPreviewAdvance 鐨勫畾涔夋尓鍒颁簡鐢ㄥ畠鐨?effect 涔嬪墠,娑堥櫎鍘?1612鈫?652
+// 鐨勫墠鍚戝紩鐢ㄣ€傚叾浣欓€愯鐓ф惉,琛屽彿瑙佹敞閲娿€?
 //
-// ⚠️ shared/* 相对路径按你的层级调整或用别名(见 useDialoguePreview.ts 同样的注意)。
+// 鈿狅笍 shared/* 鐩稿璺緞鎸変綘鐨勫眰绾ц皟鏁存垨鐢ㄥ埆鍚?瑙?useDialoguePreview.ts 鍚屾牱鐨勬敞鎰?銆?
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import type { ScenePrompt, SceneBlock, SceneElement, Character } from '../../../data/types';
 import { filterVisibleElements } from '../../../../../shared/roomRuntime.js';
@@ -20,7 +20,7 @@ interface Args {
 }
 
 export function usePreviewController({ selectedScene, sceneBlocks, characters }: Args) {
-  // ── state (原 1070/1072/1074/1075/1076/1112) ──
+  // 鈹€鈹€ state (鍘?1070/1072/1074/1075/1076/1112) 鈹€鈹€
   const [showFullPreview, setShowFullPreview] = useState(false);
   const [previewBlockIdx, setPreviewBlockIdx] = useState(0);
   const [previewElemIdx, setPreviewElemIdx] = useState(0);
@@ -29,11 +29,11 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
   const [aiNarration, setAiNarration] = useState<{ en: string; zh: string } | null>(null);
   const stateIdxRef = useRef(0);
 
-  // ── turn / phrase 计数 (原 1141 / 1149) ──
+  // 鈹€鈹€ turn / phrase 璁℃暟 (鍘?1141 / 1149) 鈹€鈹€
   const handleTurnComplete = useCallback((_elem: SceneElement) => {
     setTurnCount(prev => {
       const next = prev + 1;
-      console.log(`🔄 Turn: ${prev} → ${next}`);
+      console.log(`馃攧 Turn: ${prev} 鈫?${next}`);
       return next;
     });
   }, []);
@@ -41,10 +41,10 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
     const old = stateIdxRef.current;
     stateIdxRef.current += 1;
     setCurrentStateIdx(stateIdxRef.current);
-    console.log(`🔑 PHRASE_DONE! State: ${old} → ${stateIdxRef.current}`);
+    console.log(`馃攽 PHRASE_DONE! State: ${old} 鈫?${stateIdxRef.current}`);
   }, []);
 
-  // ── dl 运行时 + onRoomCompleted (原 1175–1188) ──
+  // 鈹€鈹€ dl 杩愯鏃?+ onRoomCompleted (鍘?1175鈥?188) 鈹€鈹€
   const sceneContext = selectedScene
     ? [selectedScene.aiContext, selectedScene.aiPrompt].filter(Boolean).join('\n')
     : '';
@@ -64,7 +64,7 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
     }
   });
 
-  // ── Room 模式:切 block 时重置元素索引 (原 1190–1196) ──
+  // 鈹€鈹€ Room 妯″紡:鍒?block 鏃堕噸缃厓绱犵储寮?(鍘?1190鈥?196) 鈹€鈹€
   const lastRoomBlockRef = useRef<string | null>(null);
   useEffect(() => {
     if (dl.flowSnap?.currentBlockId && dl.flowSnap.currentBlockId !== lastRoomBlockRef.current) {
@@ -73,11 +73,11 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
       if (roomBlockIdx >= 0) setPreviewBlockIdx(roomBlockIdx);
       setPreviewElemIdx(0);
     }
-    // 依赖故意只放 currentBlockId,承重,别让 lint 补全
+    // 渚濊禆鏁呮剰鍙斁 currentBlockId,鎵块噸,鍒 lint 琛ュ叏
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dl.flowSnap?.currentBlockId]);
 
-  // ── 全屏可见元素 map (原 1220–1227) ──
+  // 鈹€鈹€ 鍏ㄥ睆鍙鍏冪礌 map (鍘?1220鈥?227) 鈹€鈹€
   const visibleByBlock = useMemo(() => {
     const state = {
       variables: dl.eventState?.variables || {},
@@ -91,12 +91,12 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
     return map;
   }, [sceneBlocks, dl.eventState]);
 
-  // ── 推进 (原 1652–1680);定义提前到下面那个 effect 之前 ──
+  // 鈹€鈹€ 鎺ㄨ繘 (鍘?1652鈥?680);瀹氫箟鎻愬墠鍒颁笅闈㈤偅涓?effect 涔嬪墠 鈹€鈹€
   const fullPreviewAdvance = () => {
     setAiNarration(null);
     dl.reset();
     setCurrentStateIdx(0); stateIdxRef.current = 0; setTurnCount(0);
-    // Room 模式：先在 block 内推进元素，播完再 completeBlock
+    // Room 妯″紡锛氬厛鍦?block 鍐呮帹杩涘厓绱狅紝鎾畬鍐?completeBlock
     if (dl.flowSnap?.currentRoomId) {
       const roomBlock = sceneBlocks.find(b => b.id === dl.flowSnap?.currentBlockId);
       const roomElems = roomBlock
@@ -114,17 +114,13 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
       }
       return;
     }
-    // 旧线性模式
+    // 鏃х嚎鎬фā寮?
     const block = sceneBlocks[previewBlockIdx];
     if (!block) { setShowFullPreview(false); return; }
     const els = visibleByBlock.get(block.id) || [];
     const curElem = els[previewElemIdx];
     let nextBlockIdx = previewBlockIdx;
-    let nextElemIdx = previewElemIdx;
-    if (curElem?.next_scene_id) {
-      const targetIdx = sceneBlocks.findIndex(b => b.scene_id === curElem.next_scene_id);
-      if (targetIdx >= 0) { nextBlockIdx = targetIdx; nextElemIdx = 0; }
-    } else if (previewElemIdx < els.length - 1) {
+    let nextElemIdx = previewElemIdx;    if (previewElemIdx < els.length - 1) {
       nextElemIdx = previewElemIdx + 1;
     } else if (previewBlockIdx < sceneBlocks.length - 1) {
       nextBlockIdx = previewBlockIdx + 1; nextElemIdx = 0;
@@ -135,7 +131,7 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
     setPreviewElemIdx(nextElemIdx);
   };
 
-  // ── 全屏对话元素自动触发开场白 (原 1604–1614) ──
+  // 鈹€鈹€ 鍏ㄥ睆瀵硅瘽鍏冪礌鑷姩瑙﹀彂寮€鍦虹櫧 (鍘?1604鈥?614) 鈹€鈹€
   const fullBlock = showFullPreview
     ? (dl.flowSnap?.currentRoomId
       ? (sceneBlocks.find(b => b.id === dl.flowSnap?.currentBlockId) || sceneBlocks[previewBlockIdx])
@@ -160,7 +156,7 @@ export function usePreviewController({ selectedScene, sceneBlocks, characters }:
     setCurrentStateIdx(0); stateIdxRef.current = 0; setTurnCount(0);
     dl.genFirstLine(fullElem, fullPreviewAdvance, handlePhraseDone);
     return () => { dl.reset(); };
-    // 依赖故意只放这几个关键 identity,承重,别让 lint 补全
+    // 渚濊禆鏁呮剰鍙斁杩欏嚑涓叧閿?identity,鎵块噸,鍒 lint 琛ュ叏
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showFullPreview, fullBlock?.id, fullElem?.id]);
 

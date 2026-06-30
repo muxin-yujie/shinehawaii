@@ -5,9 +5,9 @@ import { generateMonologue, generateNarrationAi } from '../data/ai-generate';
 import { useDragResize } from '../components/useDragResize';
 import { DictionaryHighlight } from '../components/DictionaryHighlight';
 import { subscribeAutoplaySession } from './autoplay/AutoPlayPanel';
-import { stripStars } from '@core/dialogueRuntime.js';
+import { stripStars } from '@shared/dialogueRuntime.js';
 import { filterVisibleElements, canNavigateRoom } from '../../../shared/roomRuntime.js';
-import { spriteHeightPx } from '@core/stageLayout.js';
+import { spriteHeightPx } from '@shared/stageLayout.js';
 import { BranchGraph, InlineBranchFlow } from '../components/BranchGraph';
 import { SceneBlockChip } from './scene-director/components/SceneBlockChip';
 import { RoomConditionEditor } from './scene-director/components/RoomConditionEditor';
@@ -15,9 +15,7 @@ import { CollapsibleSection } from './scene-director/components/CollapsibleSecti
 import { EventPromptEditor } from './scene-director/components/EventPromptEditor';
 import { JournalTabs } from './scene-director/components/JournalTabs';
 import { DictOverlayContent } from './scene-director/components/DictOverlayContent';
-import { MainFlowGraphModal } from './scene-director/components/MainFlowGraphModal';
 import { RoomPositionGraphModal } from './scene-director/components/RoomPositionGraphModal';
-import { BranchModal } from './scene-director/components/BranchModal';
 import { StateMachineModal } from './scene-director/components/StateMachineModal';
 import { SceneDirectorProvider, useSceneDirector, useSceneActions, type WorkspaceView } from './scene-director/context/SceneDirectorContext';
 import { useStageBox } from './scene-director/preview/useStageBox';
@@ -28,7 +26,6 @@ import type { DialoguePreview } from './scene-director/preview/useDialoguePrevie
 import { PositionStatesWorkspace } from './scene-director/workspaces/PositionStatesWorkspace';
 import { VariantContentWorkspace } from './scene-director/workspaces/VariantContentWorkspace';
 import { RoomMapWorkspace } from './scene-director/workspaces/RoomMapWorkspace';
-import { resyncBlockOrder } from './scene-director/model/flowAdapters';
 import { MainFlowWorkspace } from './scene-director/workspaces/MainFlowWorkspace';
 import { FullPreview } from './scene-director/preview/FullPreview';
 import { ElementEditor } from './scene-director/panels/ElementEditor';
@@ -77,23 +74,6 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
   const setWorkspaceView      = goto;
 
   // 动作 shim —— 脏活(造节点 / alert)留在这里,纯变换进了 useSceneActions()
-  const addSceneBlock    = (afterBlockId?: string) => {
-    const nb = emptySceneBlock(0);
-    const fid = idGen('mf');
-    // 一次 updateScene 同时加 sceneBlock + mainFlowNode
-    const { scene, blockId } = (() => {
-      const sbs = [...(selectedScene?.sceneBlocks||[])];
-      if (afterBlockId) {
-        const idx = sbs.findIndex(b => b.id === afterBlockId);
-        if (idx >= 0) { nb.order = sbs[idx].order + 1; sbs.splice(idx + 1, 0, nb); }
-        else { nb.order = sbs.length; sbs.push(nb); }
-      } else { nb.order = sbs.length; sbs.push(nb); }
-      const ns = [...(selectedScene?.mainFlowNodes||[]), {id:fid, kind:'block' as const, blockId:nb.id}] as any;
-      return { scene: {...selectedScene!, sceneBlocks: sbs, mainFlowNodes: ns}, blockId: nb.id };
-    })();
-    updateScene(resyncBlockOrder(scene));
-    select({ block: blockId });
-  };
   const updateSceneBlock = (b: SceneBlock) => actions.updateBlock(b);
   const delSceneBlock    = (id: string) => {
     const r = actions.deleteBlock(id);
@@ -211,9 +191,6 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
   const [previewTransition, setPreviewTransition] = useState('');
   const [darkTheme, setDarkTheme] = useState(() => { const h = new Date().getHours(); return h < 6 || h >= 18; });
   const [showStateMachineModal, setShowStateMachineModal] = useState(false);
-  const [showBranchModal, setShowBranchModal] = useState(false);
-  // 保留旧弹窗按钮兼容
-  const [showMainFlowGraph, setShowMainFlowGraph] = useState(false);
   const [showPositionGraph, setShowPositionGraph] = useState(false);
   // 切换事件或 Room 时重置
   useEffect(() => { setWorkspaceView({ kind: 'mainFlow' }); }, [selectedEventId]);
@@ -311,8 +288,8 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
         sceneBlocks={sceneBlocks}
         activeSceneId={activeSceneId}
         darkTheme={darkTheme}
-        onSelectBlock={(id) => { setActiveSceneId(id); setEditingElemId(null); }}
-        onUpdateBranches={(blockId, branches) => {
+        onSelectBlock={(id: string) => { setActiveSceneId(id); setEditingElemId(null); }}
+        onUpdateBranches={(blockId: string, branches: any) => {
           if (!selectedScene) return;
           const updated = sceneBlocks.map(b => b.id === blockId ? { ...b, branches } : b);
           updateScene({ ...selectedScene, sceneBlocks: updated });
@@ -423,7 +400,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                 const dots = el.choiceDotPositions || {};
                 const dp = dots[ch.id] || { x: 30 + ci * 18, y: 80 };
                 return (
-                  <div key={ch.id} title={`${ci+1}. ${ch.text}${ch.next_scene_id?' → '+ch.next_scene_id:''}`}
+                  <div key={ch.id} title={`${ci+1}. ${ch.text}${(ch as any).next_scene_id?' → '+(ch as any).next_scene_id:''}`}
                     onMouseDown={e => {
                       e.stopPropagation(); e.preventDefault();
                       const onMove = (ev: MouseEvent) => {
@@ -519,7 +496,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
               </>);})()}
               <button onClick={() => {
                 const rs = [...(selectedScene?.rooms||[]), { id: idGen('room'), name: '新 Room' }];
-                updateScene({...selectedScene!, rooms: rs});
+                updateScene({...scene, rooms: rs});
                 setSelectedRoomId(rs[rs.length-1].id);
               }} style={{ border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px' }}>+</button>
             </div>
@@ -538,7 +515,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                   <button onClick={e=>{e.stopPropagation();
                     const fid=idGen('mf');
                     const ns=[...(selectedScene?.mainFlowNodes||[]) as any[],{id:fid,kind:'room',roomId:room.id}];
-                    updateScene({...selectedScene!,mainFlowNodes:ns.map((n:any,i:number)=>({...n,nextNodeId:ns[i+1]?.id}))});
+                    updateScene({...scene,mainFlowNodes:ns.map((n:any,i:number)=>({...n,nextNodeId:ns[i+1]?.id}))});
                   }} style={{border:'1px solid #FCD34D',background:'#FEF3C7',color:'#92400E',fontSize:7,borderRadius:4,cursor:'pointer',padding:'1px 4px',whiteSpace:'nowrap'}}>加入流程</button>
                 )}
               </div>
@@ -732,25 +709,13 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
               </div>
               {/* ── 随机分支 ── */}
               <div style={{ marginTop: 14, paddingTop: 12, borderTop: '2px solid #FFB347' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
                   <span style={{ fontSize: 10, fontWeight: 600, color: '#E8913A' }}>🎲 随机分支</span>
-                  <button onClick={() => setShowBranchModal(true)}
-                    style={{ padding:'3px 10px',borderRadius:99,border:'1px solid #FED7AA',background:'#FFF8F0',color:'#E8913A',fontSize:9,cursor:'pointer',fontWeight:600 }}>
-                    {(activeBlock.branches||[]).length > 0 ? `编辑 (${(activeBlock.branches||[]).length}个分支)` : '编辑'}
-                  </button>
                 </div>
-                {(activeBlock.branches||[]).length > 0 && (
-                  <div style={{ marginTop: 4, fontSize:9,color:'#999' }}>
-                    {(activeBlock.branches||[]).map((br,i) => {
-                      const totalW = (activeBlock.branches||[]).reduce((s,b)=>s+b.weight,0);
-                      return (
-                        <span key={br.id} style={{marginRight:8}}>
-                          #{i+1} {sceneBlocks.find(b=>(b.scene_id||b.id)===br.next_scene_id)?.scene_name||br.next_scene_id||'?'} ({Math.round(br.weight/totalW*100)}%)
-                        </span>
-                      );
-                    })}
-                  </div>
-                )}
+                <div style={{ fontSize:9,color:'#999',marginTop:4,lineHeight:1.4 }}>
+                  随机分支编辑已迁移至主流程（MainFlowNodes），这里不再作为编辑入口。
+                  {(activeBlock.branches||[]).length > 0 && <span> 当前有 {(activeBlock.branches||[]).length} 个旧分支记录。</span>}
+                </div>
               </div>
 
               {/* completionAction */}
@@ -812,14 +777,14 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     <label>名称</label>
                     <input value={selectedRoom.name} onChange={e => {
                       const rs = (selectedScene?.rooms||[]).map(r => r.id===selectedRoom.id ? {...r, name:e.target.value} : r);
-                      updateScene({...selectedScene!, rooms:rs});
+                      updateScene({...scene, rooms:rs});
                     }} />
                   </div>
                   <div className="fg">
                     <label>入口 Position</label>
                     <select value={selectedRoom.entryPositionId||''} onChange={e => {
                       const rs = (selectedScene?.rooms||[]).map(r => r.id===selectedRoom.id ? {...r, entryPositionId:e.target.value||undefined} : r);
-                      updateScene({...selectedScene!, rooms:rs});
+                      updateScene({...scene, rooms:rs});
                     }}>
                       <option value="">— 选入口 —</option>
                       {(selectedScene?.positions||[]).filter(p=>p.roomId===selectedRoom.id).map(p=>(
@@ -831,7 +796,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     <label>目标说明</label>
                     <input value={selectedRoom.objectiveText||''} onChange={e => {
                       const rs = (selectedScene?.rooms||[]).map(r => r.id===selectedRoom.id ? {...r, objectiveText:e.target.value} : r);
-                      updateScene({...selectedScene!, rooms:rs});
+                      updateScene({...scene, rooms:rs});
                     }} placeholder="如：找回行李并与导游会合" />
                   </div>
                   {/* 变量定义 */}
@@ -840,23 +805,23 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     {((selectedRoom.variableDefinitions||[]).length===0) && <p style={{fontSize:9,color:'#ccc'}}>暂无变量</p>}
                     {(selectedRoom.variableDefinitions||[]).map((v,vi) => (
                       <div key={vi} style={{ display:'flex',gap:3,marginBottom:3,alignItems:'center' }}>
-                        <input value={v.key} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,key:e.target.value}:x)}:r);updateScene({...selectedScene!,rooms:rs});}} placeholder="room_var_key" style={{flex:1,fontSize:9}} />
-                        <select value={v.type} onChange={e=>{const newType=e.target.value;const reset:any={boolean:false,number:0,string:''};const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,type:newType,initialValue:newType!==v.type?(reset[newType]??''):x.initialValue}:x)}:r);updateScene({...selectedScene!,rooms:rs});}} style={{fontSize:9}}>
+                        <input value={v.key} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,key:e.target.value}:x)}:r);updateScene({...scene,rooms:rs});}} placeholder="room_var_key" style={{flex:1,fontSize:9}} />
+                        <select value={v.type} onChange={e=>{const newType=e.target.value;const reset:any={boolean:false,number:0,string:''};const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,type:newType,initialValue:newType!==v.type?(reset[newType]??''):x.initialValue}:x)}:r);updateScene({...scene,rooms:rs});}} style={{fontSize:9}}>
                           <option value="boolean">boolean</option><option value="string">string</option><option value="number">number</option>
                         </select>
                         {v.type==='boolean'?(
-                          <select value={String(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:e.target.value==='true'}:x)}:r);updateScene({...selectedScene!,rooms:rs});}} style={{fontSize:9}}>
+                          <select value={String(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:e.target.value==='true'}:x)}:r);updateScene({...scene,rooms:rs});}} style={{fontSize:9}}>
                             <option value="false">false</option><option value="true">true</option>
                           </select>
                         ):v.type==='number'?(
-                          <input type="number" value={Number(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:parseFloat(e.target.value)||0}:x)}:r);updateScene({...selectedScene!,rooms:rs});}} style={{width:60,fontSize:9}} />
+                          <input type="number" value={Number(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:parseFloat(e.target.value)||0}:x)}:r);updateScene({...scene,rooms:rs});}} style={{width:60,fontSize:9}} />
                         ):(
-                          <input value={String(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:e.target.value}:x)}:r);updateScene({...selectedScene!,rooms:rs});}} style={{width:70,fontSize:9}} />
+                          <input value={String(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:e.target.value}:x)}:r);updateScene({...scene,rooms:rs});}} style={{width:70,fontSize:9}} />
                         )}
-                        <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).filter((_:any,i:number)=>i!==vi)}:r);updateScene({...selectedScene!,rooms:rs});}} style={{border:'none',background:'none',color:'#E53E3E',cursor:'pointer',fontSize:9}}>✕</button>
+                        <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).filter((_:any,i:number)=>i!==vi)}:r);updateScene({...scene,rooms:rs});}} style={{border:'none',background:'none',color:'#E53E3E',cursor:'pointer',fontSize:9}}>✕</button>
                       </div>
                     ))}
-                    <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:[...(r.variableDefinitions||[]),{key:'',type:'boolean' as const,initialValue:false as any}]}:r);updateScene({...selectedScene!,rooms:rs});}} style={{padding:'2px 8px',fontSize:9,borderRadius:4,border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',cursor:'pointer'}}>+ 变量</button>
+                    <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:[...(r.variableDefinitions||[]),{key:'',type:'boolean' as const,initialValue:false as any}]}:r);updateScene({...scene,rooms:rs});}} style={{padding:'2px 8px',fontSize:9,borderRadius:4,border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',cursor:'pointer'}}>+ 变量</button>
                   </div>
                   {/* Position 列表 */}
                   <div style={{ marginTop:8,paddingTop:6,borderTop:'1px solid #BBF7D0' }}>
@@ -867,7 +832,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                         const varId = idGen('var');
                         const ps = [...(selectedScene?.positions||[]), { id:posId, roomId:selectedRoom.id, name:'新位置', mapX:50, mapY:50 }];
                         const vs = [...(selectedScene?.variants||[]), { id:varId, positionId:posId, name:'默认', isDefault:true, entryBlockId:'' }];
-                        updateScene({...selectedScene!, positions:ps, variants:vs});
+                        updateScene({...scene, positions:ps, variants:vs});
                         setSelectedPositionId(posId);
                       }} style={{ border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px' }}>+位置</button>
                     </div>
@@ -889,7 +854,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     const affectedNodes = (selectedScene?.mainFlowNodes||[]).filter((n:any)=>n.kind==='room'&&n.roomId===roomId).length;
                     if(!confirm(`删除 Room "${selectedRoom.name}"？\n\n将同时删除：\n· ${posIds.length} 个 Position\n· ${variantIds.length} 个 Variant\n· ${affectedBlocks} 个 SceneBlock\n· ${affectedNodes} 个主流程节点\n\n此操作不可撤销。`)) return;
                     updateScene({
-                      ...selectedScene!,
+                      ...scene,
                       rooms: (selectedScene?.rooms||[]).filter(r=>r.id!==roomId),
                       positions: (selectedScene?.positions||[]).filter(p=>p.roomId!==roomId),
                       variants: (selectedScene?.variants||[]).filter(v=>!posIds.includes(v.positionId)),
@@ -907,10 +872,10 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                   <div style={{ fontSize:10,fontWeight:700,color:'#7C3AED',marginBottom:6,display:'flex',alignItems:'center',gap:4 }}>
                     <span style={{flex:1}}>📍 Position 设置</span>
                   </div>
-                  <div className="fg"><label>名称</label><input value={selectedPos.name} onChange={e=>{const ps=(selectedScene?.positions||[]).map(p=>p.id===selectedPos.id?{...p,name:e.target.value}:p);updateScene({...selectedScene!,positions:ps});}} /></div>
+                  <div className="fg"><label>名称</label><input value={selectedPos.name} onChange={e=>{const ps=(selectedScene?.positions||[]).map(p=>p.id===selectedPos.id?{...p,name:e.target.value}:p);updateScene({...scene,positions:ps});}} /></div>
                   <div className="fg" style={{display:'flex',alignItems:'center',gap:6}}>
                     <label>Room 入口</label>
-                    <input type="checkbox" checked={selectedRoom?.entryPositionId===selectedPos.id} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedPos.roomId?{...r,entryPositionId:e.target.checked?selectedPos.id:undefined}:r);updateScene({...selectedScene!,rooms:rs});}} />
+                    <input type="checkbox" checked={selectedRoom?.entryPositionId===selectedPos.id} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedPos.roomId?{...r,entryPositionId:e.target.checked?selectedPos.id:undefined}:r);updateScene({...scene,rooms:rs});}} />
                   </div>
                   {/* Position 解锁条件 */}
                   <div style={{marginTop:6}}>
@@ -920,7 +885,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                       label="🔒 进入条件"
                       onChange={(conds) => {
                         const ps = (selectedScene?.positions||[]).map(p=>p.id===selectedPos.id?{...p,unlockConditions:conds}:p);
-                        updateScene({...selectedScene!, positions:ps});
+                        updateScene({...scene, positions:ps});
                       }}
                     />
                   </div>
@@ -931,7 +896,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                       <button onClick={()=>{
                         const varId = idGen('var');
                         const vs = [...(selectedScene?.variants||[]), { id:varId, positionId:selectedPos.id, name:'新状态', isDefault:false, entryBlockId:'' }];
-                        updateScene({...selectedScene!, variants:vs});
+                        updateScene({...scene, variants:vs});
                       }} style={{border:'1px dashed #DDD6FE',background:'#fff',color:'#7C3AED',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px'}}>+状态</button>
                     </div>
                     {(selectedScene?.variants||[]).filter(v=>v.positionId===selectedPos.id).map((v,i,arr)=>{
@@ -944,18 +909,18 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                             border:selectedVariantId===v.id?'1.5px solid #7C3AED':isDefault?'1px solid #FCD34D':'1px solid #e8e8e8'}}>
                           <div style={{display:'flex',alignItems:'center',gap:4}}>
                             <span style={{color:'#999',fontSize:7}}>#{i+1}</span>
-                            <input value={v.name} onClick={e=>e.stopPropagation()} onChange={e=>{const vs=(selectedScene?.variants||[]).map(x=>x.id===v.id?{...x,name:e.target.value}:x);updateScene({...selectedScene!,variants:vs});}} style={{flex:1,fontSize:9,border:'none',background:'transparent',fontWeight:isDefault?600:400}} />
+                            <input value={v.name} onClick={e=>e.stopPropagation()} onChange={e=>{const vs=(selectedScene?.variants||[]).map(x=>x.id===v.id?{...x,name:e.target.value}:x);updateScene({...scene,variants:vs});}} style={{flex:1,fontSize:9,border:'none',background:'transparent',fontWeight:isDefault?600:400}} />
                             {isDefault?<span style={{fontSize:7,color:'#F59E0B',fontWeight:600}}>默认</span>:(
-                              <button onClick={e=>{e.stopPropagation();const vs=(selectedScene?.variants||[]).map(x=>x.id===v.id?{...x,isDefault:true,conditions:[]}:x.positionId===selectedPos.id&&x.id!==v.id?{...x,isDefault:false}:x);updateScene({...selectedScene!,variants:vs});}}
+                              <button onClick={e=>{e.stopPropagation();const vs=(selectedScene?.variants||[]).map(x=>x.id===v.id?{...x,isDefault:true,conditions:[]}:x.positionId===selectedPos.id&&x.id!==v.id?{...x,isDefault:false}:x);updateScene({...scene,variants:vs});}}
                                 style={{border:'none',background:'none',fontSize:7,color:'#999',cursor:'pointer'}}>设默认</button>
                             )}
-                            {i>0&&<button onClick={e=>{e.stopPropagation();const vs=[...arr];[vs[i],vs[i-1]]=[vs[i-1],vs[i]];const all=(selectedScene?.variants||[]).map(x=>{const idx=vs.findIndex(q=>q.id===x.id);return idx>=0?vs[idx]:x});updateScene({...selectedScene!,variants:all});}} style={{border:'none',background:'none',fontSize:7,color:'#999',cursor:'pointer'}}>▲</button>}
-                            {i<arr.length-1&&<button onClick={e=>{e.stopPropagation();const vs=[...arr];[vs[i],vs[i+1]]=[vs[i+1],vs[i]];const all=(selectedScene?.variants||[]).map(x=>{const idx=vs.findIndex(q=>q.id===x.id);return idx>=0?vs[idx]:x});updateScene({...selectedScene!,variants:all});}} style={{border:'none',background:'none',fontSize:7,color:'#999',cursor:'pointer'}}>▼</button>}
+                            {i>0&&<button onClick={e=>{e.stopPropagation();const vs=[...arr];[vs[i],vs[i-1]]=[vs[i-1],vs[i]];const all=(selectedScene?.variants||[]).map(x=>{const idx=vs.findIndex(q=>q.id===x.id);return idx>=0?vs[idx]:x});updateScene({...scene,variants:all});}} style={{border:'none',background:'none',fontSize:7,color:'#999',cursor:'pointer'}}>▲</button>}
+                            {i<arr.length-1&&<button onClick={e=>{e.stopPropagation();const vs=[...arr];[vs[i],vs[i+1]]=[vs[i+1],vs[i]];const all=(selectedScene?.variants||[]).map(x=>{const idx=vs.findIndex(q=>q.id===x.id);return idx>=0?vs[idx]:x});updateScene({...scene,variants:all});}} style={{border:'none',background:'none',fontSize:7,color:'#999',cursor:'pointer'}}>▼</button>}
                             <button onClick={e=>{e.stopPropagation();
                               if(isDefault){alert('不能删除默认 Variant。请先将另一个 Variant 设为默认。');return;}
                               const vs=(selectedScene?.variants||[]).filter(x=>x.id!==v.id);
                               const bs=(selectedScene?.sceneBlocks||[]).filter(b=>b.positionVariantId!==v.id);
-                              updateScene({...selectedScene!,variants:vs,sceneBlocks:bs});
+                              updateScene({...scene,variants:vs,sceneBlocks:bs});
                               if(selectedVariantId===v.id) setSelectedVariantId(null);
                             }} style={{border:'none',background:'none',fontSize:9,color:'#E53E3E',cursor:'pointer'}}>✕</button>
                           </div>
@@ -985,7 +950,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                           label={`${v.name} 显示条件`}
                           onChange={(conds) => {
                             const vs = (selectedScene?.variants||[]).map(x=>x.id===v.id?{...x,conditions:conds}:x);
-                            updateScene({...selectedScene!, variants:vs});
+                            updateScene({...scene, variants:vs});
                           }}
                         />
                         <button onClick={()=>{
@@ -996,7 +961,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                             const eb = emptySceneBlock(0); eb.id = eid; eb.positionVariantId = v.id;
                             eb.scene_name = `${p?.name||'位置'} · ${v.name} · 入口画面`;
                             const vs = (selectedScene?.variants||[]).map(x=>x.id===v.id?{...x,entryBlockId:eid}:x);
-                            updateScene({...selectedScene!, variants:vs, sceneBlocks:[...(selectedScene?.sceneBlocks||[]), eb]});
+                            updateScene({...scene, variants:vs, sceneBlocks:[...(selectedScene?.sceneBlocks||[]), eb]});
                           }
                           setActiveSceneId(eid); setEditingElemId(null);
                         }} style={{marginTop:4,width:'100%',padding:'4px',borderRadius:4,border:'1px solid #7C3AED',background:'#F8F6FF',color:'#7C3AED',fontSize:9,cursor:'pointer',fontWeight:600}}>
@@ -1011,7 +976,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     const blockCount = (selectedScene?.sceneBlocks||[]).filter(b=>varIds.includes(b.positionVariantId||'')).length;
                     if(!confirm(`删除 Position "${selectedPos.name}"？\n将删除 ${varIds.length} 个 Variant 和 ${blockCount} 个 Block。`)) return;
                     updateScene({
-                      ...selectedScene!,
+                      ...scene,
                       positions: (selectedScene?.positions||[]).filter(p=>p.id!==posId),
                       variants: (selectedScene?.variants||[]).filter(v=>!varIds.includes(v.id)),
                       sceneBlocks: (selectedScene?.sceneBlocks||[]).filter(b=>!varIds.includes(b.positionVariantId||'')),
@@ -1028,27 +993,27 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                 ) : (
                   (selectedScene?.eventVariables || []).map((v, vi) => (
                     <div key={vi} style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 4 }}>
-                      <input value={v.key} onChange={e => { const vars = [...(selectedScene!.eventVariables || [])]; vars[vi] = { ...v, key: e.target.value }; updateScene({ ...selectedScene!, eventVariables: vars }); }} placeholder="event_var_key" style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }} />
-                      <select value={v.type} onChange={e => { const newType = e.target.value as any; const resetMap: Record<string, any> = { boolean: false, number: 0, string: '' }; const vars = [...(selectedScene!.eventVariables || [])]; vars[vi] = { ...v, type: newType, initialValue: newType !== v.type ? (resetMap[newType] ?? false) : v.initialValue }; updateScene({ ...selectedScene!, eventVariables: vars }); }} style={{ flex: 1, padding: '4px 2px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }}>
+                      <input value={v.key} onChange={e => { const vars = [...(scene.eventVariables || [])]; vars[vi] = { ...v, key: e.target.value }; updateScene({ ...scene, eventVariables: vars }); }} placeholder="event_var_key" style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }} />
+                      <select value={v.type} onChange={e => { const newType = e.target.value as any; const resetMap: Record<string, any> = { boolean: false, number: 0, string: '' }; const vars = [...(scene.eventVariables || [])]; vars[vi] = { ...v, type: newType, initialValue: newType !== v.type ? (resetMap[newType] ?? false) : v.initialValue }; updateScene({ ...scene, eventVariables: vars }); }} style={{ flex: 1, padding: '4px 2px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }}>
                         <option value="boolean">boolean</option>
                         <option value="string">string</option>
                         <option value="number">number</option>
                       </select>
                       {v.type === 'boolean' ? (
-                        <select value={String(v.initialValue)} onChange={e => { const vars = [...(selectedScene!.eventVariables || [])]; vars[vi] = { ...v, initialValue: e.target.value === 'true' }; updateScene({ ...selectedScene!, eventVariables: vars }); }} style={{ flex: 1, padding: '4px 2px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }}>
+                        <select value={String(v.initialValue)} onChange={e => { const vars = [...(scene.eventVariables || [])]; vars[vi] = { ...v, initialValue: e.target.value === 'true' }; updateScene({ ...scene, eventVariables: vars }); }} style={{ flex: 1, padding: '4px 2px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }}>
                           <option value="false">false</option>
                           <option value="true">true</option>
                         </select>
                       ) : v.type === 'number' ? (
-                        <input type="number" value={Number(v.initialValue)} onChange={e => { const vars = [...(selectedScene!.eventVariables || [])]; vars[vi] = { ...v, initialValue: parseFloat(e.target.value) || 0 }; updateScene({ ...selectedScene!, eventVariables: vars }); }} style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }} />
+                        <input type="number" value={Number(v.initialValue)} onChange={e => { const vars = [...(scene.eventVariables || [])]; vars[vi] = { ...v, initialValue: parseFloat(e.target.value) || 0 }; updateScene({ ...scene, eventVariables: vars }); }} style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }} />
                       ) : (
-                        <input value={String(v.initialValue)} onChange={e => { const vars = [...(selectedScene!.eventVariables || [])]; vars[vi] = { ...v, initialValue: e.target.value }; updateScene({ ...selectedScene!, eventVariables: vars }); }} style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }} />
+                        <input value={String(v.initialValue)} onChange={e => { const vars = [...(scene.eventVariables || [])]; vars[vi] = { ...v, initialValue: e.target.value }; updateScene({ ...scene, eventVariables: vars }); }} style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4 }} />
                       )}
-                      <button onClick={() => { const vars = [...(selectedScene!.eventVariables || [])]; vars.splice(vi, 1); updateScene({ ...selectedScene!, eventVariables: vars }); }} style={{ padding: '0 4px', fontSize: 9, color: '#E53E3E', border: 'none', background: 'none', cursor: 'pointer' }}>✕</button>
+                      <button onClick={() => { const vars = [...(scene.eventVariables || [])]; vars.splice(vi, 1); updateScene({ ...scene, eventVariables: vars }); }} style={{ padding: '0 4px', fontSize: 9, color: '#E53E3E', border: 'none', background: 'none', cursor: 'pointer' }}>✕</button>
                     </div>
                   ))
                 )}
-                <button onClick={() => { const vars = [...(selectedScene?.eventVariables || []), { key: '', type: 'boolean' as const, initialValue: false }]; updateScene({ ...selectedScene!, eventVariables: vars }); }} style={{ padding: '4px 12px', fontSize: 10, borderRadius: 4, border: '1px dashed #DDD6FE', background: '#F8F6FF', color: '#7C3AED', cursor: 'pointer', marginTop: 4 }}>+ 添加变量</button>
+                <button onClick={() => { const vars = [...(selectedScene?.eventVariables || []), { key: '', type: 'boolean' as const, initialValue: false }]; updateScene({ ...scene, eventVariables: vars }); }} style={{ padding: '4px 12px', fontSize: 10, borderRadius: 4, border: '1px dashed #DDD6FE', background: '#F8F6FF', color: '#7C3AED', cursor: 'pointer', marginTop: 4 }}>+ 添加变量</button>
               </CollapsibleSection>
 
               {/* ── 引用校验 ── */}
@@ -1122,13 +1087,13 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                   (selectedScene?.actionRules || []).map((rule, ri) => (
                     <div key={ri} style={{ padding: 8, marginBottom: 8, border: '1px solid #E8E0F0', borderRadius: 8, background: '#FDFBFF' }}>
                       <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 6 }}>
-                        <input value={rule.id} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; rs[ri] = { ...rule, id: e.target.value }; updateScene({ ...selectedScene!, actionRules: rs }); }} placeholder="规则 ID" style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4, fontWeight: 600 }} />
-                        <select multiple value={rule.allowedSpeakerIds || []} onChange={e => { const opts = Array.from(e.target.selectedOptions, o => o.value); const rs = [...(selectedScene!.actionRules || [])]; rs[ri] = { ...rule, allowedSpeakerIds: opts }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 2, padding: '4px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, maxHeight: 60 }} title="说话人限制（可多选）">
+                        <input value={rule.id} onChange={e => { const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, id: e.target.value }; updateScene({ ...scene, actionRules: rs }); }} placeholder="规则 ID" style={{ flex: 2, padding: '4px 6px', fontSize: 10, border: '1px solid #e0e0e0', borderRadius: 4, fontWeight: 600 }} />
+                        <select multiple value={rule.allowedSpeakerIds || []} onChange={e => { const opts = Array.from(e.target.selectedOptions, o => o.value); const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, allowedSpeakerIds: opts }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 2, padding: '4px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, maxHeight: 60 }} title="说话人限制（可多选）">
                           <option value="">(不限)</option>
                           {characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                         <label style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 9, whiteSpace: 'nowrap' }}>
-                          <input type="checkbox" checked={rule.once} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; rs[ri] = { ...rule, once: e.target.checked }; updateScene({ ...selectedScene!, actionRules: rs }); }} /> 一次
+                          <input type="checkbox" checked={rule.once} onChange={e => { const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, once: e.target.checked }; updateScene({ ...scene, actionRules: rs }); }} /> 一次
                         </label>
                       </div>
                       {/* conditions */}
@@ -1136,74 +1101,74 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                         <span style={{ fontSize: 9, fontWeight: 600, color: '#999' }}>条件 (全部满足才触发)</span>
                         {(rule.conditions || []).map((cond, ci) => (
                           <div key={ci} style={{ display: 'flex', gap: 3, alignItems: 'center', marginTop: 2 }}>
-                            <select value={cond.source} onChange={e => { const nextSource = e.target.value as any; const fallbackKey = nextSource === 'room_variable' ? (roomVars[0]?.key || '') : nextSource === 'slot' ? '' : (eventVars[0]?.key || ''); const fallbackType = getVarType(nextSource, fallbackKey); const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, source: nextSource, key: fallbackKey, value: nextSource === 'slot' ? '' : getDefaultValue(fallbackType) }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                            <select value={cond.source} onChange={e => { const nextSource = e.target.value as any; const fallbackKey = nextSource === 'room_variable' ? (roomVars[0]?.key || '') : nextSource === 'slot' ? '' : (eventVars[0]?.key || ''); const fallbackType = getVarType(nextSource, fallbackKey); const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, source: nextSource, key: fallbackKey, value: nextSource === 'slot' ? '' : getDefaultValue(fallbackType) }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                               <option value="slot">slot</option>
                               <option value="event_variable">event_variable</option>
                               <option value="room_variable">room_variable</option>
                             </select>
                             {cond.source === 'slot' ? (
-                              <select value={String(cond.key)} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, key: e.target.value }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                              <select value={String(cond.key)} onChange={e => { const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, key: e.target.value }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                                 <option value="">slot_key</option>
                                 {slotKeys.map((slotKey: string) => <option key={`slot:${slotKey}`} value={slotKey}>{slotKey}</option>)}
                               </select>
                             ) : (
-                              <select value={String(cond.key)} onChange={e => { const nextKey = e.target.value; const nextType = getVarType(cond.source, nextKey); const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, key: nextKey, value: getDefaultValue(nextType) }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                              <select value={String(cond.key)} onChange={e => { const nextKey = e.target.value; const nextType = getVarType(cond.source, nextKey); const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, key: nextKey, value: getDefaultValue(nextType) }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                                 <option value="">{cond.source === 'room_variable' ? 'room_var' : 'event_var'}</option>
                                 {(cond.source === 'room_variable' ? roomVars : eventVars).map((v: any) => <option key={`${cond.source}:${v.key}`} value={v.key}>{v.key}</option>)}
                               </select>
                             )}
-                            <select value={String(cond.operator)} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, operator: e.target.value }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                            <select value={String(cond.operator)} onChange={e => { const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs[ci] = { ...cond, operator: e.target.value }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                               <option value="equals">equals</option>
                             </select>
-                            <input value={typeof cond.value === 'boolean' ? String(cond.value) : String(cond.value || '')} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; let val: any = e.target.value; if (val === 'true') val = true; else if (val === 'false') val = false; cs[ci] = { ...cond, value: val }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} placeholder="value" style={{ flex: 1, padding: '3px 4px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }} />
-                            <button onClick={() => { const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs.splice(ci, 1); rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ padding: '0 2px', fontSize: 9, color: '#E53E3E', border: 'none', background: 'none', cursor: 'pointer' }}>✕</button>
+                            <input value={typeof cond.value === 'boolean' ? String(cond.value) : String(cond.value || '')} onChange={e => { const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; let val: any = e.target.value; if (val === 'true') val = true; else if (val === 'false') val = false; cs[ci] = { ...cond, value: val }; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} placeholder="value" style={{ flex: 1, padding: '3px 4px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }} />
+                            <button onClick={() => { const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || [])]; cs.splice(ci, 1); rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '0 2px', fontSize: 9, color: '#E53E3E', border: 'none', background: 'none', cursor: 'pointer' }}>✕</button>
                           </div>
                         ))}
-                        <button onClick={() => { const rs = [...(selectedScene!.actionRules || [])]; const cs = [...(rs[ri].conditions || []), { source: 'slot' as const, key: '', operator: 'equals', value: '' }]; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ padding: '2px 6px', fontSize: 8, borderRadius: 3, border: '1px dashed #DDD6FE', background: '#fff', color: '#7C3AED', cursor: 'pointer', marginTop: 2 }}>+ 条件</button>
+                        <button onClick={() => { const rs = [...(scene.actionRules || [])]; const cs = [...(rs[ri].conditions || []), { source: 'slot' as const, key: '', operator: 'equals', value: '' }]; rs[ri] = { ...rule, conditions: cs }; updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '2px 6px', fontSize: 8, borderRadius: 3, border: '1px dashed #DDD6FE', background: '#fff', color: '#7C3AED', cursor: 'pointer', marginTop: 2 }}>+ 条件</button>
                       </div>
                       {/* effects */}
                       <div style={{ marginBottom: 4 }}>
                         <span style={{ fontSize: 9, fontWeight: 600, color: '#999' }}>效果</span>
                         {(rule.effects || []).map((eff, ei) => (
                           <div key={ei} style={{ display: 'flex', gap: 3, alignItems: 'center', marginTop: 2 }}>
-                            <select value={eff.type} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, type: e.target.value as any }; rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                            <select value={eff.type} onChange={e => { const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, type: e.target.value as any }; rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                               <option value="set_variable">set_variable</option>
                               <option value="unlock_scene">unlock_scene</option>
                             </select>
                             {eff.type === 'set_variable' ? (
                               <>
-                                <select value={eff.scope || 'event'} onChange={e => { const nextScope = e.target.value as any; const fallbackKey = nextScope === 'room' ? (roomVars[0]?.key || '') : (eventVars[0]?.key || ''); const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, scope: nextScope, key: fallbackKey }; rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                                <select value={eff.scope || 'event'} onChange={e => { const nextScope = e.target.value as any; const fallbackKey = nextScope === 'room' ? (roomVars[0]?.key || '') : (eventVars[0]?.key || ''); const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, scope: nextScope, key: fallbackKey }; rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                                   <option value="event">event</option>
                                   <option value="room">room</option>
                                 </select>
-                                <select value={eff.key || ''} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, key: e.target.value }; rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                                <select value={eff.key || ''} onChange={e => { const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, key: e.target.value }; rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 1, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                                   <option value="">{(eff.scope || 'event') === 'room' ? 'room_var' : 'event_var'}</option>
                                   {((eff.scope || 'event') === 'room' ? roomVars : eventVars).map((v: any) => <option key={`${eff.scope || 'event'}:${v.key}`} value={v.key}>{v.key}</option>)}
                                 </select>
-                                <input value={typeof eff.value === 'boolean' ? String(eff.value) : String(eff.value || '')} onChange={e2 => { const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || [])]; let val: any = e2.target.value; if (val === 'true') val = true; else if (val === 'false') val = false; es[ei] = { ...eff, value: val }; rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} placeholder="value" style={{ flex: 1, padding: '3px 4px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }} />
+                                <input value={typeof eff.value === 'boolean' ? String(eff.value) : String(eff.value || '')} onChange={e2 => { const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || [])]; let val: any = e2.target.value; if (val === 'true') val = true; else if (val === 'false') val = false; es[ei] = { ...eff, value: val }; rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} placeholder="value" style={{ flex: 1, padding: '3px 4px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }} />
                               </>
                             ) : (
-                              <select value={eff.targetSceneId || ''} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, targetSceneId: e.target.value }; rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ flex: 2, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
+                              <select value={eff.targetSceneId || ''} onChange={e => { const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es[ei] = { ...eff, targetSceneId: e.target.value }; rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} style={{ flex: 2, padding: '3px 2px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 3 }}>
                                 <option value="">(选择 scene_id)</option>
                                 {sceneBlocks.filter(b => b.scene_id).map(b => <option key={b.id} value={b.scene_id}>{b.scene_name || b.scene_id}</option>)}
                               </select>
                             )}
-                            <button onClick={() => { const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es.splice(ei, 1); rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ padding: '0 2px', fontSize: 9, color: '#E53E3E', border: 'none', background: 'none', cursor: 'pointer' }}>✕</button>
+                            <button onClick={() => { const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || [])]; es.splice(ei, 1); rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '0 2px', fontSize: 9, color: '#E53E3E', border: 'none', background: 'none', cursor: 'pointer' }}>✕</button>
                           </div>
                         ))}
-                        <button onClick={() => { const rs = [...(selectedScene!.actionRules || [])]; const es = [...(rs[ri].effects || []), { type: 'set_variable' as const, scope: 'event' as const, key: eventVars[0]?.key || '', value: '' }]; rs[ri] = { ...rule, effects: es }; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ padding: '2px 6px', fontSize: 8, borderRadius: 3, border: '1px dashed #DDD6FE', background: '#fff', color: '#7C3AED', cursor: 'pointer', marginTop: 2 }}>+ 效果</button>
+                        <button onClick={() => { const rs = [...(scene.actionRules || [])]; const es = [...(rs[ri].effects || []), { type: 'set_variable' as const, scope: 'event' as const, key: eventVars[0]?.key || '', value: '' }]; rs[ri] = { ...rule, effects: es }; updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '2px 6px', fontSize: 8, borderRadius: 3, border: '1px dashed #DDD6FE', background: '#fff', color: '#7C3AED', cursor: 'pointer', marginTop: 2 }}>+ 效果</button>
                       </div>
                       {/* clue lines */}
                       <div>
                         <span style={{ fontSize: 9, fontWeight: 600, color: '#999' }}>线索反馈台词</span>
-                        <input value={rule.clueLineEn ?? rule.successLineEn ?? ''} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; rs[ri] = { ...rule, clueLineEn: e.target.value, successLineEn: e.target.value }; updateScene({ ...selectedScene!, actionRules: rs }); }} placeholder="EN clue line…" style={{ width: '100%', padding: '3px 6px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, marginTop: 2 }} />
-                        <input value={rule.clueLineZh ?? rule.successLineZh ?? ''} onChange={e => { const rs = [...(selectedScene!.actionRules || [])]; rs[ri] = { ...rule, clueLineZh: e.target.value, successLineZh: e.target.value }; updateScene({ ...selectedScene!, actionRules: rs }); }} placeholder="ZH clue line…" style={{ width: '100%', padding: '3px 6px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, marginTop: 2 }} />
+                        <input value={rule.clueLineEn ?? rule.successLineEn ?? ''} onChange={e => { const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, clueLineEn: e.target.value, successLineEn: e.target.value }; updateScene({ ...scene, actionRules: rs }); }} placeholder="EN clue line…" style={{ width: '100%', padding: '3px 6px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, marginTop: 2 }} />
+                        <input value={rule.clueLineZh ?? rule.successLineZh ?? ''} onChange={e => { const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, clueLineZh: e.target.value, successLineZh: e.target.value }; updateScene({ ...scene, actionRules: rs }); }} placeholder="ZH clue line…" style={{ width: '100%', padding: '3px 6px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, marginTop: 2 }} />
                       </div>
-                      <button onClick={() => { const rs = [...(selectedScene!.actionRules || [])]; rs.splice(ri, 1); updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ padding: '4px', fontSize: 9, borderRadius: 4, border: '1px solid #FECACA', background: '#FFF5F5', color: '#E53E3E', cursor: 'pointer', marginTop: 4, width: '100%' }}>🗑 删除规则</button>
+                      <button onClick={() => { const rs = [...(scene.actionRules || [])]; rs.splice(ri, 1); updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '4px', fontSize: 9, borderRadius: 4, border: '1px solid #FECACA', background: '#FFF5F5', color: '#E53E3E', cursor: 'pointer', marginTop: 4, width: '100%' }}>🗑 删除规则</button>
                     </div>
                   ))
                 )}
-                <button onClick={() => { const rs = [...(selectedScene?.actionRules || []), { id: '', conditions: [], effects: [], once: false, clueLineEn: '', clueLineZh: '', successLineEn: '', successLineZh: '' }]; updateScene({ ...selectedScene!, actionRules: rs }); }} style={{ padding: '4px 12px', fontSize: 10, borderRadius: 4, border: '1px dashed #DDD6FE', background: '#F8F6FF', color: '#7C3AED', cursor: 'pointer', marginTop: 4 }}>+ 添加规则</button>
+                <button onClick={() => { const rs = [...(selectedScene?.actionRules || []), { id: '', conditions: [], effects: [], once: false, clueLineEn: '', clueLineZh: '', successLineEn: '', successLineZh: '' }]; updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '4px 12px', fontSize: 10, borderRadius: 4, border: '1px dashed #DDD6FE', background: '#F8F6FF', color: '#7C3AED', cursor: 'pointer', marginTop: 4 }}>+ 添加规则</button>
                     </>
                   );
                 })()}
@@ -1221,18 +1186,6 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
           />
         )}
         {/* 随机分支编辑弹窗 */}
-        {/* 主流程画布弹窗 */}
-        {showMainFlowGraph && (
-          <MainFlowGraphModal
-            mainFlowNodes={selectedScene?.mainFlowNodes||[]}
-            sceneBlocks={selectedScene?.sceneBlocks||[]}
-            rooms={selectedScene?.rooms||[]}
-            onUpdateNodes={(ns) => updateScene({...selectedScene!, mainFlowNodes:ns})}
-            onSelectBlock={(id) => { setActiveSceneId(id); setEditingElemId(null); }}
-            onSelectRoom={(id) => { setSelectedRoomId(id); setActiveSceneId(null); setEditingElemId(null); }}
-            onClose={() => setShowMainFlowGraph(false)}
-          />
-        )}
         {/* Position 连接画布弹窗 */}
         {showPositionGraph && selectedRoom && (
           <RoomPositionGraphModal
@@ -1243,17 +1196,9 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
             selectedPositionId={selectedPositionId}
             variableDefinitions={selectedRoom?.variableDefinitions||[]}
             onSelectPosition={(id) => setSelectedPositionId(id)}
-            onUpdatePositions={(ps) => updateScene({...selectedScene!, positions:ps})}
-            onUpdateConnections={(cs) => updateScene({...selectedScene!, connections:cs})}
+            onUpdatePositions={(ps) => updateScene({...scene, positions:ps})}
+            onUpdateConnections={(cs) => updateScene({...scene, connections:cs})}
             onClose={() => setShowPositionGraph(false)}
-          />
-        )}
-        {showBranchModal && activeBlock && (
-          <BranchModal
-            block={activeBlock}
-            sceneBlocks={sceneBlocks}
-            onClose={() => setShowBranchModal(false)}
-            onUpdate={(updated) => { updateSceneBlock(updated); }}
           />
         )}
       </div>

@@ -93,7 +93,7 @@ export const SceneDirectorProvider: React.FC<{
   };
 
   // 原 1277
-  const updateScene = (s: ScenePrompt) => onChange(scenes.map(x => (x.id === s.id ? s : x)));
+  const updateScene = (s: ScenePrompt) => { if (!s?.id) return; onChange(scenes.map(x => (x.id === s.id ? s : x))); };
 
   const value: SceneDirectorContextValue = {
     selectedEventId,

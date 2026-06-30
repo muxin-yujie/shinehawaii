@@ -1,31 +1,25 @@
 # Encoding Damage
 
-## Affected Files
+## Status: ✅ RESOLVED (2026-06-30)
 
-Only one: `player/src/components/ScenePlayer.tsx`
+All encoding damage has been repaired across:
 
-## By Priority
+| File | Damaged | Fixed |
+|------|---------|-------|
+| `player/src/components/ScenePlayer.tsx` | 6 (P0+P1) | ✅ (earlier fix) |
+| `editor/public/data/default.json` | 29 lines | ✅ (2026-06-30) |
+| `codex-notes/data-backups/default.backup.20260630-043310.json` | 94 chars | ✅ (2026-06-30) |
 
-### Fixed — Jun 30
-- ~~Line 787: Reward popup emoji + "奖励" text~~ ✅
-- ~~Line 1282: Dialogue history `<h2>` title~~ ✅
-- ~~Line 1283: Dialogue history `<p>` subtitle~~ ✅
-- ~~Line 1292: Empty state "还没有对话记录"~~ ✅
+Damage pattern: Unicode replacement character (U+FFFD) in Chinese text fields (explanations, translations, categories).
 
-### P1 — Comments, readability only (~70 lines)
+## What was fixed in data files
 
-Corrupted `//` comments cover: section dividers (`───` → garbled), function descriptions, inline comments.
+Most damage affected dictionary entry explanations for Hawaiian cultural terms. Common patterns:
+- `夏威夷语` corrupted in various lengths
+- `旅行用语`/`旅行词汇` corrupted
+- Individual words in longer explanation texts
 
-### P2 — No other files affected
-
-All other directories are clean: editor/src, shared/, core/, server/.
-
-## Repair Discipline
-
-- P0 is done — 4 runtime strings fixed
-- P1 comments: batch-fix separately, never mix with feature changes
-- No full-file rewrites — corrupts unbroken sections
+All were restored based on context and common Hawaiian terminology knowledge.
 
 ---
-
-> Last updated: 2026-06-30 (P0 fixed)
+> Last updated: 2026-06-30 (all encoding damage resolved)

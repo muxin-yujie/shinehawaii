@@ -7,38 +7,11 @@ import { DictionaryOverlay } from '../ui/DictionaryOverlay';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { DialogueHistory } from '../ui/DialogueHistory';
 import {
-  createInitialState, route, completeEvent, checkUnlocks, applyExit,
+  createInitialState, route, makeReducer,
   getAllAvailableEvents, findScenePromptByEventId,
-  advanceTimeSlot, addLearnedWords, POINTS_PER_SLOT, MAX_DAY,
+  POINTS_PER_SLOT, MAX_DAY,
 } from '../state/game-state';
 import type { GameData, RuntimeGameState, EventEndResult } from '../data/types';
-
-// ─── Action types ───
-type Action =
-  | { type: 'START_EVENT'; eventId: string }
-  | { type: 'SCENE_COMPLETE'; eventId: string; exit: EventEndResult }
-  | { type: 'COLLECT_WORDS'; wordIds: string[] }
-  | { type: 'ADVANCE_TIME' };
-
-function makeReducer(data: GameData) {
-  return (state: RuntimeGameState, action: Action): RuntimeGameState => {
-    switch (action.type) {
-      case 'START_EVENT':
-        return { ...state, phase: 'scene', currentEventId: action.eventId };
-      case 'SCENE_COMPLETE': {
-        const afterReward = checkUnlocks(completeEvent(state, action.eventId, data), data);
-        const afterExit = applyExit(afterReward, action.exit);
-        return route(afterExit, data);
-      }
-      case 'COLLECT_WORDS':
-        return addLearnedWords(state, action.wordIds);
-      case 'ADVANCE_TIME':
-        return route(advanceTimeSlot(state), data);
-      default:
-        return state;
-    }
-  };
-}
 
 interface GameLoopProps {
   gameData: GameData;

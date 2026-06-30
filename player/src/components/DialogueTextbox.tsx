@@ -1,5 +1,5 @@
 import React from 'react';
-import { stripStars } from '@core/dialogueRuntime.js';
+import { stripStars } from '@shared/dialogueRuntime.js';
 import { DictionaryHighlight } from '../ui/DictionaryHighlight';
 import type { SceneElement, Character } from '../data/types';
 

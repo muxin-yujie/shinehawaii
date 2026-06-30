@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 流转 — 代码事实</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #c9d1d9; padding: 40px; line-height: 1.6; }
+  h1 { color: #f0f6fc; font-size: 28px; margin-bottom: 8px; }
+  h2 { color: #e6edf3; font-size: 20px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #30363d; }
+  h3 { color: #d2a8ff; font-size: 15px; margin: 20px 0 8px; }
+  .subtitle { color: #8b949e; font-size: 13px; margin-bottom: 32px; }
+  .info { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; margin: 16px 0; }
+  .info p { margin: 4px 0; font-size: 14px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-live { background: #1b4721; color: #7ee787; }
+  .badge-dead { background: #3d1720; color: #f7788c; }
+  .badge-transition { background: #3d3310; color: #d29922; }
+  .badge-clean { background: #1a2e40; color: #79c0ff; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th { background: #21262d; color: #e6edf3; padding: 10px 12px; text-align: left; font-weight: 600; border: 1px solid #30363d; }
+  td { padding: 10px 12px; border: 1px solid #30363d; vertical-align: top; }
+  tr:hover { background: #161b22; }
+  .flow { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; margin: 16px 0; text-align: center; font-family: monospace; font-size: 14px; line-height: 2.4; }
+  .flow .node { display: inline-block; padding: 4px 16px; margin: 0 4px; border-radius: 6px; font-weight: 600; }
+  .node-block { background: #1a2e40; color: #ff7b72; border: 1px solid #ff7b72; }
+  .node-room { background: #1a2e40; color: #7ee787; border: 1px solid #7ee787; }
+  .node-end { background: #1a2e40; color: #d2a8ff; border: 1px solid #d2a8ff; }
+  .arrow { color: #8b949e; }
+  .file-path { font-family: monospace; font-size: 12px; color: #8b949e; }
+  .note { background: #1a2e40; border-left: 3px solid #79c0ff; padding: 8px 12px; margin: 12px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+  .warn { background: #3d3310; border-left: 3px solid #d29922; padding: 8px 12px; margin: 12px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+  code { background: #21262d; padding: 1px 6px; border-radius: 3px; font-size: 12px; }
+  ul { margin: 8px 0 8px 24px; font-size: 14px; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<h1>Block 流转 — 总体代码事实</h1>
+<p class="subtitle">2026-07-01 · 基于实际代码状态 · 不包含设计目标，只描述当前现实</p>
+
+<!-- ============================================================ -->
+<h2>1. 两个流转领域</h2>
+
+<table>
+<tr><th>领域</th><th>判定条件</th><th>出口机制</th><th>运行时</th></tr>
+<tr>
+  <td><strong>Non-Room（L1 主流程 block）</strong></td>
+  <td><code>block.positionVariantId === undefined</code></td>
+  <td><code>finishBlock()</code> → L1 线性 → mainFlowNodes 链 → endEvent</td>
+  <td>ScenePlayer.tsx（内联逻辑）</td>
+</tr>
+<tr>
+  <td><strong>Room（L4 房间内 block）</strong></td>
+  <td><code>block.positionVariantId !== undefined</code></td>
+  <td><code>completionAction</code>（正式）</td>
+  <td><code>shared/sceneFlowRuntime.js</code></td>
+</tr>
+</table>
+
+<div class="note">
+  两个领域通过 <code>mainFlowNodes</code> 链连接。Non-Room 链中遇到 <code>kind: "room"</code> 节点 → 调 <code>enterRoom()</code> 进入房间子流程。
+</div>
+
+<!-- ============================================================ -->
+<h2>2. Non-Room 流转完整路径</h2>
+
+<div class="flow">
+  <span class="node node-block">block-A<br><small>L1, 无 positionVariantId</small></span>
+  <span class="arrow">→</span>
+  <span class="node node-block">choice 元素<br><small>选择分支（旧字段参与）</small></span>
+  <span class="arrow">→</span>
+  <span class="node node-block">block-B<br><small>L1</small></span>
+  <span class="arrow">→</span>
+  <span class="node node-room">room-X<br><small>kind: room</small></span>
+  <span class="arrow">→</span>
+  <span class="node node-block">block-C<br><small>L1</small></span>
+  <span class="arrow">→</span>
+  <span class="node node-end">endEvent<br><small>routeAction</small></span>
+</div>
+
+<br>
+
+<table>
+<tr><th>步骤</th><th>函数</th><th>位置</th><th>当前状态</th></tr>
+<tr>
+  <td>1. Block 结束入口</td>
+  <td><code>finishBlock(blockIdx)</code></td>
+  <td><span class="file-path">ScenePlayer.tsx:671</span></td>
+  <td><span class="badge badge-live">LIVE</span></td>
+</tr>
+<tr>
+  <td>2. 尝试 L1 线性（按 order 找下一个无 positionVariantId 的 block）</td>
+  <td><code>finishBlock()</code> 第 675-689 行</td>
+  <td><span class="file-path">ScenePlayer.tsx</span></td>
+  <td><span class="badge badge-live">LIVE</span></td>
+</tr>
+<tr>
+  <td>3. 回退到 mainFlowNodes 链</td>
+  <td><code>advanceMainFlow(fromNodeId)</code></td>
+  <td><span class="file-path">ScenePlayer.tsx:649</span></td>
+  <td><span class="badge badge-live">LIVE</span></td>
+</tr>
+<tr>
+  <td>4. mainFlowNode 是 room → 进入房间</td>
+  <td><code>flowRef.current.enterRoom(roomId)</code></td>
+  <td><span class="file-path">ScenePlayer.tsx:655</span></td>
+  <td><span class="badge badge-live">LIVE</span></td>
+</tr>
+<tr>
+  <td>5. 链结束 → 事件退出</td>
+  <td><code>endEvent()</code></td>
+  <td><span class="file-path">ScenePlayer.tsx:818</span></td>
+  <td><span class="badge badge-live">LIVE</span></td>
+</tr>
+</table>
+
+<div class="note">
+  <strong>endEvent() 当前状态</strong>：只读 <code>end_event</code> 元素的 <code>routeAction</code> 和 <code>targetEventId</code>。
+  不再读元素级 <code>next_scene_id</code>。
+</div>
+
+<!-- ============================================================ -->
+<h2>3. 旧字段参与流转的实际情况</h2>
+
+<table>
+<tr><th>字段</th><th>在类型里</th><th>谁还在读</th><th>读口</th></tr>
+<tr>
+  <td><code>SceneElement.next_scene_id</code></td>
+  <td><span class="badge badge-dead">已删除</span></td>
+  <td>resolveNonRoomExit（作为 fallback）</td>
+  <td><span class="file-path">nonRoomFlow.ts:47</span></td>
+</tr>
+<tr>
+  <td><code>choiceOptions[].next_scene_id</code></td>
+  <td><span class="badge badge-dead">已删除</span></td>
+  <td>resolveChoiceCompatibility / flowAdapters / FullPreview / usePreviewController</td>
+  <td><span class="file-path">choiceFlow.ts:15</span></td>
+</tr>
+<tr>
+  <td><code>SceneBlockBranch.next_scene_id</code></td>
+  <td><span class="badge badge-dead">已删除</span></td>
+  <td>resolveNonRoomExit（random branch）</td>
+  <td><span class="file-path">nonRoomFlow.ts:37</span></td>
+</tr>
+<tr>
+  <td><code>SceneBlock.completionAction</code>（non-room）</td>
+  <td>类型还在，但走不到</td>
+  <td>finishBlock() 第 675 行 <code>positionVariantId</code> 守卫阻止了 L1 block 到达 CA 路径</td>
+  <td>—（已堵死）</td>
+</tr>
+<tr>
+  <td><code>SceneBlock.completionAction</code>（room）</td>
+  <td>正式</td>
+  <td>sceneFlowRuntime + finishBlock 第 702 行</td>
+  <td><span class="file-path">sceneFlowRuntime.js</span></td>
+</tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>4. 各文件在流转中的角色</h2>
+
+<h3>Player 侧</h3>
+<table>
+<tr><th>文件</th><th>干什么</th><th>跟旧字段的关系</th></tr>
+<tr><td><code>ScenePlayer.tsx</code></td><td>总播放器。finishBlock + advanceMainFlow + endEvent</td><td>不直接读 next_scene_id。endEvent 已清干净</td></tr>
+<tr><td><code>nonRoomFlow.ts</code></td><td>非 room 出口统一判定（resolveNonRoomExit）</td><td>仍读 element.next_scene_id 和 branches.next_scene_id 作为 fallback</td></tr>
+<tr><td><code>choiceFlow.ts</code></td><td>choice 兼容决策（resolveChoiceCompatibility）</td><td>仍读 choiceOptions.next_scene_id。整个文件名带 compat_</td></tr>
+<tr><td><code>nonRoomNavigation.ts</code></td><td>根据 next_scene_id 做 block 跳转定位</td><td>全文件依赖 next_scene_id。字段删了就没用</td></tr>
+<tr><td><code>game-state.ts</code></td><td>顶层的 phase 路由 + 事件结算 + 时间系统</td><td>不读任何 block 流转旧字段</td></tr>
+</table>
+
+<h3>Editor 侧</h3>
+<table>
+<tr><th>文件</th><th>干什么</th><th>跟旧字段的关系</th></tr>
+<tr><td><code>SceneDirector.tsx</code></td><td>编辑器主界面</td><td>还产 choiceOptions[].next_scene_id = ''（第 81 行）。non-room completionAction 已降为 legacy 只读</td></tr>
+<tr><td><code>MainFlowWorkspace.tsx</code></td><td>主流程工作区——增删节点、FlowEditor</td><td>clean。不读旧字段。删 rebuild/audit。Edge insert 真功能</td></tr>
+<tr><td><code>flowAdapters.ts</code></td><td>把 scene 转为 FlowEditor 节点</td><td>同时读 mainFlowNodes + choiceOptions.next_scene_id + branches.next_scene_id</td></tr>
+<tr><td><code>sceneMigration.ts</code></td><td>v1→v2 迁移器</td><td>重度消费 next_scene_id。旧数据没了就全废</td></tr>
+<tr><td><code>blockActions.ts</code></td><td>Block CRUD 纯函数</td><td>级联清 choiceOptions.next_scene_id 的悬空引用。deleteRoomAndCascade 清子不跨边界</td></tr>
+<tr><td><code>BranchGraph.tsx</code></td><td>全屏分支总览</td><td>读 next_scene_id 画分支线</td></tr>
+<tr><td><code>ElementEditor.tsx</code></td><td>元素编辑面板</td><td>仍暴露 choiceOptions.next_scene_id 编辑入口</td></tr>
+<tr><td><code>factories.ts</code></td><td>新建元素工厂</td><td>new element 时写 next_scene_id: ''</td></tr>
+<tr><td><code>BranchModal.tsx</code></td><td>随机分支编辑弹窗</td><td><span class="badge badge-dead">已删除</span></td></tr>
+<tr><td><code>MainFlowGraphModal.tsx</code></td><td>旧弹窗——直接拖拽编辑 mainFlowNodes 图</td><td><span class="badge badge-dead">已删除</span></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>5. 数据流向</h2>
+
+<div class="info">
+  <p><strong>Editor 产出</strong> → <code>mainFlowNodes</code>（正式）+ <code>choiceOptions[].next_scene_id</code>（旧残渣）+ <code>SceneBlock.branches[]</code>（旧残渣）→ <code>default.json</code></p>
+  <p><strong>Player 消费</strong> → <code>mainFlowNodes</code> → advanceMainFlow → L1 线性兜底 → endEvent</p>
+  <p><strong>旧字段参与</strong> → <code>resolveNonRoomExit</code>（fallback） + <code>resolveChoiceCompatibility</code>（compat 前缀）</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>6. 当前 Type 状态</h2>
+
+<table>
+<tr><th>类型</th><th>旧字段</th><th>状态</th></tr>
+<tr><td><code>SceneElement</code></td><td><code>next_scene_id</code></td><td><span class="badge badge-clean">已从类型删除</span></td></tr>
+<tr><td><code>choiceOptions</code></td><td><code>next_scene_id</code></td><td><span class="badge badge-clean">已从类型删除，只剩 { id, text }</span></td></tr>
+<tr><td><code>SceneBlockBranch</code></td><td><code>next_scene_id</code></td><td><span class="badge badge-clean">已从类型删除，只剩 { id, weight }</span></td></tr>
+<tr><td><code>MainFlowNode</code></td><td>—</td><td><code>block | room</code> 两种。choice_branch / random_branch 未加</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>7. 已删除的东西</h2>
+
+<ul>
+  <li><code>rebuildSceneMainFlow</code> / <code>auditLegacyFlowSurface</code> — 重建和审计工具</li>
+  <li><code>MainFlowWorkspace</code> 里的重建按钮、report UI、相关 state</li>
+  <li><code>MainFlowGraphModal</code> — 旧主流程拖拽弹窗</li>
+  <li><code>BranchModal</code> — 随机分支编辑弹窗</li>
+  <li><code>addSceneBlock</code> — 旧增 block 路径</li>
+  <li><code>endEvent()</code> 里的元素级 <code>next_scene_id</code> legacy jump</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>8. 已新增的东西</h2>
+
+<ul>
+  <li><code>deleteRoomAndCascade</code> — room 级联删除（rooms/positions/variants/connections/blocks/mainFlowNodes）</li>
+  <li><code>getRoomDeletionImpact</code> — 删除前影响范围查询</li>
+  <li>FlowEditor <code>edge insert</code> — 真功能，在指定节点后插入新节点</li>
+  <li>新建 room 自动带默认 position + variant</li>
+  <li><code>deleteBlockAndReconnect</code> 级联清 choice/branch 悬空 + mainFlowNodes relink</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>9. 未完成——激进路线待砍清单</h2>
+
+<div class="warn">
+  以下文件仍然消费旧字段（<code>next_scene_id</code>）。类型已删，tsc 会报 80 处错误。逐处删即可。
+</div>
+
+<table>
+<tr><th>文件</th><th>操作</th></tr>
+<tr><td><code>editor/src/data/sceneMigration.ts</code></td><td>整个删（旧数据迁移，不需要了）</td></tr>
+<tr><td><code>player/src/state/nonRoomNavigation.ts</code></td><td>整个删（只做 next_scene_id 跳转定位）</td></tr>
+<tr><td><code>player/src/state/choiceFlow.ts</code></td><td>整个删（只做 choiceOptions.next_scene_id 兼容）</td></tr>
+<tr><td><code>player/src/state/nonRoomFlow.ts</code></td><td>删 next_scene_id fallback 行。保留 advance_linear + finish_block</td></tr>
+<tr><td><code>editor/src/pages/scene-director/model/flowAdapters.ts</code></td><td>删 choice/branch/next_scene_id 边生成逻辑。保留 mainFlowNodes 链生成</td></tr>
+<tr><td><code>editor/src/components/BranchGraph.tsx</code></td><td>整个删（只读旧字段画分支图）</td></tr>
+<tr><td><code>editor/src/pages/scene-director/preview/usePreviewController.ts</code></td><td>删 next_scene_id 跳转那几行</td></tr>
+<tr><td><code>editor/src/pages/scene-director/preview/FullPreview.tsx</code></td><td>删 choice/branch/next_scene_id 相关行</td></tr>
+<tr><td><code>editor/src/pages/scene-director/model/factories.ts</code></td><td>删 factory 里 next_scene_id: ''</td></tr>
+<tr><td><code>editor/src/pages/SceneDirector.tsx</code></td><td>删 choiceOptions next_scene_id 写口（第 81、391 行）</td></tr>
+<tr><td><code>editor/src/pages/scene-director/panels/ElementEditor.tsx</code></td><td>删 choice next_scene_id 编辑控件</td></tr>
+<tr><td><code>editor/src/pages/scene-director/model/blockActions.ts</code></td><td>删级联清理里读 next_scene_id 的行（字段已不在类型里）</td></tr>
+<tr><td><code>editor/src/pages/scene-director/workspaces/VariantContentWorkspace.tsx</code></td><td>删读 next_scene_id 跳转的行</td></tr>
+<tr><td><code>player/src/components/ScenePlayer.tsx</code></td><td>删 handleChoiceSelect 里 resolveChoiceCompatibility 调用</td></tr>
+</table>
+
+</body>
+</html>

@@ -8,7 +8,7 @@ export default defineConfig({
   base: './',
   resolve: {
     alias: {
-      '@core': path.resolve(__dirname, '../core'),
+      '@shared': path.resolve(__dirname, '../shared'),
     },
   },
   server: {

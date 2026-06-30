@@ -4,7 +4,16 @@
  * 所有函数返回新对象，不修改入参。
  */
 
-import type { GameData, GameEvent, ScenePrompt, LocationPoint, RuntimeGameState, EventEndResult, ConditionGroup, ConditionNode } from '../data/types';
+import type {
+  ConditionGroup,
+  ConditionNode,
+  EventEndResult,
+  GameData,
+  GameEvent,
+  LocationPoint,
+  RuntimeGameState,
+  ScenePrompt,
+} from '../data/types';
 
 // ══════════════════════════ 常量 ══════════════════════════
 
@@ -48,11 +57,10 @@ export function getPointsInZone(data: GameData, zoneId: string): string[] {
   return (data.points || []).filter(p => p.zoneId === zoneId).map(p => p.id);
 }
 
-/** 某 zone 是否在当前天数范围内可用（读 zones 的 availableDays 或宽松处理） */
+/** 某 zone 是否在当前天数范围内可用 */
 function isZoneAvailableInDay(data: GameData, zoneId: string, day: number): boolean {
   const zone = data.zones?.find(z => z.id === zoneId);
   if (!zone) return false;
-  // zone.availableDays 如 ["Day1","Day2","Day3"]，没有则默认全可用
   if (!zone.availableDays || zone.availableDays.length === 0) return true;
   return zone.availableDays.includes(dayLabel(day));
 }
@@ -61,8 +69,6 @@ function isZoneAvailableInDay(data: GameData, zoneId: string, day: number): bool
 
 /** 创建初始状态 */
 export function createInitialState(data: GameData): RuntimeGameState {
-  // 自动解锁所有 points（无前置限制的初始状态）
-  // 后续可通过 editor 数据里的 prerequisiteEventIds 精确控制
   const allPointIds = (data.points || []).map(p => p.id);
 
   return {
@@ -84,14 +90,15 @@ export function canTravelTo(state: RuntimeGameState, pointId: string, data: Game
   if (!state.unlockedPointIds.includes(pointId)) return false;
   const point = findPointById(data, pointId);
   if (!point) return false;
-  // 检查可用天
+
   if (point.availableDays && point.availableDays.length > 0) {
     if (!point.availableDays.includes(dayLabel(state.day))) return false;
   }
-  // 检查可用时段
+
   if (point.availableTimeSlots && point.availableTimeSlots.length > 0) {
     if (!point.availableTimeSlots.includes(state.slot)) return false;
   }
+
   return true;
 }
 
@@ -107,13 +114,13 @@ export function findTriggeredEvents(state: RuntimeGameState, pointId: string, da
     if (e.pointId !== pointId) return false;
     if (e.day !== label) return false;
     if (e.timeSlot !== state.slot) return false;
-    // 不要把已完成的事件再列出来（除非 repeatable）
     if (state.completedEventIds.includes(e.id)) return false;
-    // 前置 AND：全部完成才触发
+
     const prereqs = e.prerequisiteEventIds || [];
     if (prereqs.length > 0 && !prereqs.every(pid => state.completedEventIds.includes(pid))) {
       return false;
     }
+
     return true;
   });
 }
@@ -123,13 +130,18 @@ export function getAllAvailableEvents(state: RuntimeGameState, data: GameData): 
   const points = getAvailablePoints(state, data);
   const pointIds = new Set(points.map(p => p.id));
   const label = dayLabel(state.day);
+
   return (data.events || []).filter(e => {
     if (!pointIds.has(e.pointId)) return false;
     if (e.day !== label) return false;
     if (e.timeSlot !== state.slot) return false;
     if (state.completedEventIds.includes(e.id)) return false;
+
     const prereqs = e.prerequisiteEventIds || [];
-    if (prereqs.length > 0 && !prereqs.every(pid => state.completedEventIds.includes(pid))) return false;
+    if (prereqs.length > 0 && !prereqs.every(pid => state.completedEventIds.includes(pid))) {
+      return false;
+    }
+
     return true;
   });
 }
@@ -146,10 +158,9 @@ export function advanceTimeSlot(state: RuntimeGameState): RuntimeGameState {
   if (idx < 0) return { ...state, slot: TIME_SLOTS[0], pointsLeft: POINTS_PER_SLOT };
 
   if (idx < TIME_SLOTS.length - 1) {
-    // 同一天下一时段
     return { ...state, slot: TIME_SLOTS[idx + 1], pointsLeft: POINTS_PER_SLOT };
   }
-  // 跨天
+
   const nextDay = state.day + 1;
   return {
     ...state,
@@ -168,38 +179,37 @@ export function maybeAdvanceSlot(state: RuntimeGameState): RuntimeGameState {
 // ══════════════════════════ 结局条件评估 ══════════════════════════
 
 /** 评估单个 ConditionNode */
-function evaluateConditionNode(node: ConditionNode, state: RuntimeGameState, data: GameData): boolean {
+function evaluateConditionNode(node: ConditionNode, state: RuntimeGameState, _data: GameData): boolean {
   switch (node.type) {
     case 'event':
-      // 某事件是否已完成
       return state.completedEventIds.includes(node.eventId || '');
     case 'item':
-      // 某奖励是否已收集
       return state.collectedRewardIds.includes(node.itemId || '');
     case 'day': {
-      // 天数条件 — dayValue 是 string，需要 parse
       if (!node.dayOp || !node.dayValue) return false;
       const targetDay = parseInt(node.dayValue, 10);
-      if (isNaN(targetDay)) return false;
+      if (Number.isNaN(targetDay)) return false;
+
       switch (node.dayOp) {
-        case '>=': return state.day >= targetDay;
-        case '<=': return state.day <= targetDay;
-        case '==': return state.day === targetDay;
-        case '>':  return state.day >  targetDay;
-        case '<':  return state.day <  targetDay;
-        default:   return false;
+        case '>=':
+          return state.day >= targetDay;
+        case '<=':
+          return state.day <= targetDay;
+        case '==':
+          return state.day === targetDay;
+        case '>':
+          return state.day > targetDay;
+        case '<':
+          return state.day < targetDay;
+        default:
+          return false;
       }
     }
     case 'time':
-      // 时段条件
       return state.slot === node.timeValue;
     case 'affection':
-      // 好感度系统尚未实现
-      // TODO: 当 affection 系统上线后补全
       return false;
     case 'flag':
-      // 标记系统尚未实现
-      // TODO: 当 flag 系统上线后补全
       return false;
     default:
       return false;
@@ -213,27 +223,18 @@ function evaluateConditionGroup(group: ConditionGroup, state: RuntimeGameState, 
   const allResults = [...groupResults, ...nodeResults];
 
   if (allResults.length === 0) return true;
-
-  if (group.operator === 'AND') {
-    return allResults.every(r => r);
-  } else {
-    // OR
-    return allResults.some(r => r);
-  }
+  if (group.operator === 'AND') return allResults.every(Boolean);
+  return allResults.some(Boolean);
 }
 
 // ══════════════════════════ 结算 ══════════════════════════
 
 export function isEndingReached(state: RuntimeGameState, data: GameData): boolean {
-  // 天耗尽
   if (state.day > MAX_DAY) return true;
 
-  // 检查 endingRules
   const rules = data.endingRules || [];
   for (const rule of rules) {
-    // 无条件规则 → 直接触发
     if (!rule.conditions || rule.conditions.length === 0) return true;
-    // 有条件 → 所有 ConditionGroup 都满足才触发（AND 语义）
     const allPass = rule.conditions.every(group => evaluateConditionGroup(group, state, data));
     if (allPass) return true;
   }
@@ -250,7 +251,6 @@ export function completeEvent(state: RuntimeGameState, eventId: string, data: Ga
     completedEventIds: [...state.completedEventIds, eventId],
   };
 
-  // 收集事件对应 scene 里的 reward
   const sp = findScenePromptByEventId(data, eventId);
   if (sp && sp.sceneBlocks) {
     const newRewards: string[] = [];
@@ -261,6 +261,7 @@ export function completeEvent(state: RuntimeGameState, eventId: string, data: Ga
         }
       }
     }
+
     if (newRewards.length > 0) {
       return {
         ...next,
@@ -274,17 +275,17 @@ export function completeEvent(state: RuntimeGameState, eventId: string, data: Ga
 
 /** 检查解锁——事件完成后解锁后继地点 */
 export function checkUnlocks(state: RuntimeGameState, data: GameData): RuntimeGameState {
-  let newPointIds = [...state.unlockedPointIds];
+  const newPointIds = [...state.unlockedPointIds];
 
-  // 对于每个已完成事件，解锁其 nextEventIds 指向的地点
   for (const eventId of state.completedEventIds) {
     const ev = findEventById(data, eventId);
     if (!ev || !ev.nextEventIds) continue;
+
     for (const nextEventId of ev.nextEventIds) {
       const nextEv = findEventById(data, nextEventId);
       if (nextEv && nextEv.pointId && !newPointIds.includes(nextEv.pointId)) {
         newPointIds.push(nextEv.pointId);
-        // 同时解锁同一 zone 下的所有 points
+
         const zoneId = findZoneIdByPointId(data, nextEv.pointId);
         if (zoneId && isZoneAvailableInDay(data, zoneId, state.day)) {
           for (const pid of getPointsInZone(data, zoneId)) {
@@ -298,25 +299,29 @@ export function checkUnlocks(state: RuntimeGameState, data: GameData): RuntimeGa
   if (newPointIds.length !== state.unlockedPointIds.length) {
     return { ...state, unlockedPointIds: newPointIds };
   }
+
   return state;
 }
 
 // ══════════════════════════ 词典收集 ══════════════════════════
 
 /**
- * 从文本里提取 {word} 标记，匹配 dictionary 里的词条，返回匹配的 entry id 列表。
- * 用于对话/旁白播放时自动收集。
+ * 从文本里提取 {word} 标记，匹配 dictionary 里的词条，
+ * 返回匹配到的 entry id 列表，用于对话/旁白播放时自动收集。
  */
 export function collectWordsFromText(text: string, dictionary: { id: string; word: string }[]): string[] {
   if (!text || dictionary.length === 0) return [];
+
   const re = /\{([^}]+)\}/g;
   const ids: string[] = [];
   let m: RegExpExecArray | null;
+
   while ((m = re.exec(text)) !== null) {
     const word = m[1].trim();
     const entry = dictionary.find(d => d.word === word);
     if (entry && !ids.includes(entry.id)) ids.push(entry.id);
   }
+
   return ids;
 }
 
@@ -330,11 +335,10 @@ export function addLearnedWords(state: RuntimeGameState, wordIds: string[]): Run
 
 // ══════════════════════════ 退出分流 ══════════════════════════
 
-/** 场景播完后按退出路由处理 */
+/** 场景播完后按事件退出路由处理 */
 export function applyExit(state: RuntimeGameState, exit: EventEndResult): RuntimeGameState {
   let next = { ...state };
 
-  // 发奖励
   if (exit.rewards.length > 0) {
     const newRewards = exit.rewards.filter(r => !next.collectedRewardIds.includes(r));
     if (newRewards.length > 0) {
@@ -344,13 +348,14 @@ export function applyExit(state: RuntimeGameState, exit: EventEndResult): Runtim
 
   switch (exit.route) {
     case 'return_map':
-      // 扣点 + 检查时段推进
-      return maybeAdvanceSlot(spendPoint(next));
+      return maybeAdvanceSlot(spendPoint({ ...next, phase: 'map', currentEventId: null }));
     case 'next_event':
-      // 不扣点不推进时间，紧接下一事件
-      return next;
+      if (!exit.targetEventId) {
+        return { ...next, phase: 'map', currentEventId: null };
+      }
+      return { ...next, phase: 'scene', currentEventId: exit.targetEventId };
     case 'ending':
-      return { ...next, phase: 'ending' };
+      return { ...next, phase: 'ending', currentEventId: null };
     default:
       return next;
   }
@@ -360,22 +365,60 @@ export function applyExit(state: RuntimeGameState, exit: EventEndResult): Runtim
 
 /** 单一决策点：启动时跑，每次场景播完也跑 */
 export function route(state: RuntimeGameState, data: GameData): RuntimeGameState {
-  // 1. 结局？
   if (isEndingReached(state, data)) {
     return { ...state, phase: 'ending', currentEventId: null };
   }
 
-  // 2. 有未完成的强制事件？（type === '强制事件'，匹配当前天+时段）
+  if (state.phase === 'scene' && state.currentEventId) {
+    if (findEventById(data, state.currentEventId)) {
+      return state;
+    }
+    state = { ...state, phase: 'map', currentEventId: null };
+  }
+
   const forced = (data.events || []).find(e =>
     e.type === '强制事件' &&
     !state.completedEventIds.includes(e.id) &&
     e.day === dayLabel(state.day) &&
     e.timeSlot === state.slot
   );
+
   if (forced) {
     return { ...state, phase: 'scene', currentEventId: forced.id };
   }
 
-  // 3. 自由地图
   return { ...state, phase: 'map', currentEventId: null };
+}
+
+// ══════════════════════════ Reducer ══════════════════════════
+
+/** GameLoop 的状态变更指令类型 */
+export type GameAction =
+  | { type: 'START_EVENT'; eventId: string }
+  | { type: 'SCENE_COMPLETE'; eventId: string; exit: EventEndResult }
+  | { type: 'COLLECT_WORDS'; wordIds: string[] }
+  | { type: 'ADVANCE_TIME' };
+
+/**
+ * 游戏状态 reducer — 编排纯规则函数的调用顺序。
+ * 本身不实现任何业务规则，只负责按顺序串起 game-state 里的函数。
+ */
+export function makeReducer(data: GameData) {
+  return (state: RuntimeGameState, action: GameAction): RuntimeGameState => {
+    switch (action.type) {
+      case 'START_EVENT':
+        return { ...state, phase: 'scene', currentEventId: action.eventId };
+      case 'SCENE_COMPLETE': {
+        const afterReward = checkUnlocks(completeEvent(state, action.eventId, data), data);
+        const afterExit = applyExit(afterReward, action.exit);
+        return route(afterExit, data);
+      }
+      case 'COLLECT_WORDS':
+        return addLearnedWords(state, action.wordIds);
+      case 'ADVANCE_TIME':
+        return route(advanceTimeSlot(state), data);
+      default:
+        return state;
+    }
+  };
 }

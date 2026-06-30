@@ -1,37 +1,58 @@
 /**
  * game-state.ts 单元测试
- * 覆盖：时间推进、事件匹配、路由分流、解锁链、结局检测
+ * 覆盖：时间推进、事件匹配、路由分流、解锁链、结局检测、applyExit 边界
  */
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  createInitialState, route, findTriggeredEvents, canTravelTo,
-  spendPoint, advanceTimeSlot, maybeAdvanceSlot, isEndingReached,
-  completeEvent, checkUnlocks, applyExit, POINTS_PER_SLOT,
-  getAvailablePoints,
+  POINTS_PER_SLOT,
+  advanceTimeSlot,
+  applyExit,
+  canTravelTo,
+  checkUnlocks,
+  completeEvent,
+  createInitialState,
+  findTriggeredEvents,
+  isEndingReached,
+  maybeAdvanceSlot,
+  route,
+  spendPoint,
 } from '../game-state';
 import type { GameData, GameEvent } from '../../data/types';
 
 function makeMinimalData(overrides: Partial<GameData> = {}): GameData {
   return {
-    areas: [], zones: [], points: [],
-    characters: [], events: [], scenePrompts: [],
-    rewards: [], assets: [], dictionary: [], endingRules: [],
+    areas: [],
+    zones: [],
+    points: [],
+    characters: [],
+    events: [],
+    scenePrompts: [],
+    rewards: [],
+    assets: [],
+    dictionary: [],
+    endingRules: [],
     ...overrides,
   };
 }
 
 function makeEvent(overrides: Partial<GameEvent> = {}): GameEvent {
   return {
-    id: 'ev_1', name: '测试', type: '普通事件',
-    day: 'Day1', timeSlot: '上午',
-    pointId: 'p1', zoneId: '',
-    characterIds: [], prerequisiteEventIds: [], rewardIds: [],
-    nextEventIds: [], dialogueId: '', description: '',
+    id: 'ev_1',
+    name: '测试',
+    type: '普通事件',
+    day: 'Day1',
+    timeSlot: '上午',
+    pointId: 'p1',
+    zoneId: '',
+    characterIds: [],
+    prerequisiteEventIds: [],
+    rewardIds: [],
+    nextEventIds: [],
+    dialogueId: '',
+    description: '',
     ...overrides,
   };
 }
-
-// ═══════════════════════════════════════════
 
 describe('createInitialState', () => {
   it('初始为 map phase, Day 1 上午, AP=3', () => {
@@ -68,7 +89,7 @@ describe('时间推进', () => {
     const s = { ...createInitialState(makeMinimalData()), slot: '上午', pointsLeft: 0 };
     const s2 = advanceTimeSlot(s);
     expect(s2.slot).toBe('下午');
-    expect(s2.pointsLeft).toBe(3);
+    expect(s2.pointsLeft).toBe(POINTS_PER_SLOT);
     expect(s2.day).toBe(1);
   });
 
@@ -224,41 +245,65 @@ describe('route 三分支', () => {
     expect(route(createInitialState(makeMinimalData()), makeMinimalData()).phase).toBe('map');
   });
 
-  it('强制事件 day 不匹配不进 scene', () => {
+  it('scene phase 保留有效 currentEventId', () => {
     const data = makeMinimalData({
-      events: [makeEvent({ id: 'tut', type: '强制事件', day: 'Day2', timeSlot: '上午' })],
+      events: [makeEvent({ id: 'ev_scene' })],
     });
-    expect(route(createInitialState(data), data).phase).toBe('map');
+    const s = { ...createInitialState(data), phase: 'scene' as const, currentEventId: 'ev_scene' };
+    const r = route(s, data);
+    expect(r.phase).toBe('scene');
+    expect(r.currentEventId).toBe('ev_scene');
   });
 });
 
 describe('applyExit', () => {
-  it('return_map 扣点', () => {
-    const s = createInitialState(makeMinimalData());
-    expect(applyExit(s, { route: 'return_map', rewards: [] }).pointsLeft).toBe(2);
+  it('return_map → 扣点并回 map', () => {
+    const s = { ...createInitialState(makeMinimalData()), phase: 'scene' as const, currentEventId: 'ev1' };
+    const out = applyExit(s, { route: 'return_map', rewards: [] });
+    expect(out.phase).toBe('map');
+    expect(out.currentEventId).toBeNull();
+    expect(out.pointsLeft).toBe(POINTS_PER_SLOT - 1);
   });
 
-  it('next_event 不扣点', () => {
+  it('next_event → 切到 scene 且不扣点', () => {
     const s = createInitialState(makeMinimalData());
-    expect(applyExit(s, { route: 'next_event', targetEventId: 'ev2', rewards: [] }).pointsLeft).toBe(3);
+    const out = applyExit(s, { route: 'next_event', targetEventId: 'ev2', rewards: [] });
+    expect(out.phase).toBe('scene');
+    expect(out.currentEventId).toBe('ev2');
+    expect(out.pointsLeft).toBe(POINTS_PER_SLOT);
   });
 
-  it('ending 置 phase', () => {
-    const s = createInitialState(makeMinimalData());
-    expect(applyExit(s, { route: 'ending', rewards: [] }).phase).toBe('ending');
+  it('ending → 进入 ending', () => {
+    const s = { ...createInitialState(makeMinimalData()), phase: 'scene' as const, currentEventId: 'ev1' };
+    const out = applyExit(s, { route: 'ending', rewards: [] });
+    expect(out.phase).toBe('ending');
+    expect(out.currentEventId).toBeNull();
   });
 
-  it('发奖励去重', () => {
+  it('next_event 缺 targetEventId → 回 map', () => {
+    const s = { ...createInitialState(makeMinimalData()), phase: 'scene' as const, currentEventId: 'ev1' };
+    const out = applyExit(s, { route: 'next_event', rewards: [] });
+    expect(out.phase).toBe('map');
+    expect(out.currentEventId).toBeNull();
+    expect(out.pointsLeft).toBe(POINTS_PER_SLOT);
+  });
+
+  it('next_event 不校验 target 是否存在', () => {
     const s = createInitialState(makeMinimalData());
-    expect(applyExit(s, { route: 'return_map', rewards: ['r1', 'r2'] }).collectedRewardIds).toEqual(['r1', 'r2']);
+    const out = applyExit(s, { route: 'next_event', targetEventId: 'missing-event', rewards: [] });
+    expect(out.phase).toBe('scene');
+    expect(out.currentEventId).toBe('missing-event');
+  });
+
+  it('rewards 去重', () => {
+    const s = { ...createInitialState(makeMinimalData()), collectedRewardIds: ['r1'] };
+    const out = applyExit(s, { route: 'return_map', rewards: ['r1', 'r2'] });
+    expect(out.collectedRewardIds).toEqual(['r1', 'r2']);
   });
 });
 
-// ══════════════════════════ Block 出口优先级 ══════════════════════════
-
-/** 模拟 ScenePlayer handleAdvance 的出口优先级 */
+/** 模拟 ScenePlayer handleAdvance 的 block 出口优先级 */
 function resolveBlockExit(block: any): string {
-  // 1. completionAction 最高优先
   if (block.completionAction) {
     const ca = block.completionAction;
     if (ca.type === 'hold') return 'hold';
@@ -266,12 +311,12 @@ function resolveBlockExit(block: any): string {
       return `completionAction:${ca.type}→${ca.targetBlockId}`;
     }
   }
-  // 2. branches 优先于 next_scene_id
+
   if (block.branches?.length > 0) return 'branches:random';
-  // 3. 最后一个元素有 next_scene_id
+
   const lastEl = block.elements?.slice(-1)[0];
   if (lastEl?.next_scene_id) return `next_scene_id→${lastEl.next_scene_id}`;
-  // 4. 默认
+
   return 'default:next_element';
 }
 

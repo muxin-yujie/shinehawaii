@@ -16,7 +16,7 @@
 //
 // ⚠️ 路径假设:本文件在 <原 SceneDirector 目录>/scene-director/model/ 下。
 //    按你的实际层级调整下面这一行的 ../ 数量即可(本文件只依赖类型,import 面很小)。
-import type { ScenePrompt, SceneBlock, SceneElement } from '../../../data/types';
+import type { MainFlowNode, ScenePrompt, SceneBlock, SceneElement } from '../../../data/types';
 
 // ───────────────────────── Block ─────────────────────────
 
@@ -57,6 +57,74 @@ export function findEntryVariant(scene: ScenePrompt, blockId: string) {
   return (scene.variants || []).find((v: any) => v.entryBlockId === blockId);
 }
 
+export interface RoomDeletionImpact {
+  positionIds: string[];
+  variantIds: string[];
+  affectedBlockIds: string[];
+  affectedMainFlowNodeIds: string[];
+}
+
+export function getRoomDeletionImpact(scene: ScenePrompt, roomId: string): RoomDeletionImpact {
+  const positionIds = (scene.positions || [])
+    .filter((position: any) => position.roomId === roomId)
+    .map((position: any) => position.id);
+  const variantIds = (scene.variants || [])
+    .filter((variant: any) => positionIds.includes(variant.positionId))
+    .map((variant: any) => variant.id);
+  const affectedBlockIds = (scene.sceneBlocks || [])
+    .filter((block: any) => variantIds.includes(block.positionVariantId || ''))
+    .map((block: any) => block.id);
+  const affectedMainFlowNodeIds = (scene.mainFlowNodes || [])
+    .filter((node: any) => (
+      (node.kind === 'room' && node.roomId === roomId) ||
+      (node.kind === 'block' && affectedBlockIds.includes(node.blockId))
+    ))
+    .map((node: any) => node.id);
+
+  return {
+    positionIds,
+    variantIds,
+    affectedBlockIds,
+    affectedMainFlowNodeIds,
+  };
+}
+
+export function deleteRoomAndCascade(scene: ScenePrompt, roomId: string): ScenePrompt {
+  const { positionIds, variantIds, affectedBlockIds, affectedMainFlowNodeIds } = getRoomDeletionImpact(scene, roomId);
+  const deletedBlockIds = new Set<string>(affectedBlockIds);
+
+  // 只删 Room 子树中的 block，不清理幸存 block 的外部引用
+  const cleanedBlocks = (scene.sceneBlocks || [])
+    .filter((block: any) => !deletedBlockIds.has(block.id))
+    .map((block: any, index: number) => ({ ...block, order: index }));
+
+  const mainFlowNodes = scene.mainFlowNodes?.length
+    ? scene.mainFlowNodes
+        .filter((node: any) => !(node.kind === 'room' && node.roomId === roomId) && !(node.kind === 'block' && deletedBlockIds.has(node.blockId)))
+        .map((node: any, index: number, nodes: any[]) => ({ ...node, nextNodeId: nodes[index + 1]?.id }))
+    : scene.mainFlowNodes;
+
+  return {
+    ...scene,
+    rooms: (scene.rooms || []).filter((room: any) => room.id !== roomId),
+    positions: (scene.positions || []).filter((position: any) => position.roomId !== roomId),
+    variants: (scene.variants || []).filter((variant: any) => !positionIds.includes(variant.positionId)),
+    connections: (scene.connections || []).filter((connection: any) => connection.roomId !== roomId),
+    sceneBlocks: cleanedBlocks,
+    ...(affectedMainFlowNodeIds.length > 0 ? { mainFlowNodes } : {}),
+  };
+}
+
+function relinkMainFlowNodes(scene: ScenePrompt, blockId: string): MainFlowNode[] | undefined {
+  const nodes = scene.mainFlowNodes;
+  if (!nodes || nodes.length === 0) return nodes;
+
+  const filtered = nodes.filter(n => n.kind !== 'block' || n.blockId !== blockId);
+  if (filtered.length === nodes.length) return nodes;
+
+  return filtered.map((node, i) => ({ ...node, nextNodeId: filtered[i + 1]?.id }));
+}
+
 /**
  * 删除 Block 并把流程接回去 —— 这是高危逻辑,逐行照搬原 1450–1467。
  *
@@ -93,7 +161,7 @@ export function deleteBlockAndReconnect(scene: ScenePrompt, blockId: string): Sc
           block = { ...block, completionAction: undefined };
         }
       }
-      // 2) 级联清理 choice 选项中对被删 Block 的引用
+      // 级联清理 choice / branch 中对被删 Block 的引用
       let elModified = false;
       const cleanedElements = (block.elements || []).map(el => {
         if (el.type === 'choice' && (el.choiceOptions || []).length > 0) {
@@ -105,7 +173,6 @@ export function deleteBlockAndReconnect(scene: ScenePrompt, blockId: string): Sc
         }
         return el;
       });
-      // 3) 级联清理 random 分支中对被删 Block 的引用
       const cleanedBranches = (block.branches || []).filter((br: any) => br.next_scene_id !== blockId);
       const brModified = cleanedBranches.length !== (block.branches || []).length;
       if (elModified || brModified) {
@@ -116,7 +183,13 @@ export function deleteBlockAndReconnect(scene: ScenePrompt, blockId: string): Sc
     .filter(b => b.id !== blockId)
     .map((b, i) => ({ ...b, order: i }));
 
-  return { ...scene, sceneBlocks: cleaned };
+  const mainFlowNodes = relinkMainFlowNodes(scene, blockId);
+
+  return {
+    ...scene,
+    sceneBlocks: cleaned,
+    ...(mainFlowNodes ? { mainFlowNodes } : {}),
+  };
 }
 
 // ──────────────────────── Element ────────────────────────

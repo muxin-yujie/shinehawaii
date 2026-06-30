@@ -75,9 +75,9 @@ function getExits(
   // 1. Random branches (weighted)
   if (block.branches?.length) {
     for (const br of block.branches) {
-      const target = findTarget(br.next_scene_id);
+      const target = findTarget((br as any).next_scene_id);
       if (target && target.id !== block.id) {
-        exits.push({ target, type: 'branch', label: '', branch: br, targetSceneId: br.next_scene_id });
+        exits.push({ target, type: 'branch', label: '', branch: br, targetSceneId: (br as any).next_scene_id });
       }
     }
     // 只有当确实有有效的分支目标时才提前返回，否则继续检查 choice/jump
@@ -91,7 +91,7 @@ function getExits(
   for (const el of elements) {
     if (el.type === 'choice' && (el.choiceOptions || []).length > 0) {
       for (const opt of el.choiceOptions) {
-        const targetId = opt.next_scene_id || el.next_scene_id;
+        const targetId = (opt as any).next_scene_id || (el as any).next_scene_id;
         if (!targetId) continue;
         const target = findTarget(targetId);
         if (target && target.id !== block.id) {
@@ -110,8 +110,8 @@ function getExits(
   // 3. Non-choice element next_scene_id → exit
   for (const el of elements) {
     if (el.type === 'choice') continue;
-    if (!el.next_scene_id) continue;
-    const target = findTarget(el.next_scene_id);
+    if (!(el as any).next_scene_id) continue;
+    const target = findTarget((el as any).next_scene_id);
     if (target && target.id !== block.id && !isSeqNext(target)) {
       const isLast = el === elements[elements.length - 1];
       exits.push({
@@ -119,7 +119,7 @@ function getExits(
         label: el.element_name || (isLast ? '最后要素' : '要素跳转'),
         elementName: el.element_name,
         isLastElement: isLast,
-        targetSceneId: el.next_scene_id,
+        targetSceneId: (el as any).next_scene_id,
       });
       hasJump = true;
     }
@@ -565,8 +565,8 @@ const BranchEdgeLabel: React.FC<{
             <div style={{ marginBottom: 6 }}>
               <label style={{ fontSize: 9, color: '#999' }}>目标场景</label>
               <select
-                value={branch.next_scene_id}
-                onChange={e => onUpdate({ ...branch, next_scene_id: e.target.value })}
+                value={(branch as any).next_scene_id}
+                onChange={e => onUpdate({ ...branch, next_scene_id: e.target.value } as any)}
                 style={{
                   width: '100%', fontSize: 9, padding: '2px 4px', borderRadius: 4,
                   border: '1px solid #e0e0e0', marginTop: 2,
@@ -849,7 +849,7 @@ export const BranchGraph: React.FC<Props> = ({
 
               {/* Nodes */}
               {layout.nodes.map((node, i) => {
-                const hasElemJumps = (node.block.elements || []).some(el => !!el.next_scene_id || (el.type === 'choice' && (el.choiceOptions || []).some(opt => opt.next_scene_id)));
+                const hasElemJumps = (node.block.elements || []).some(el => !!(el as any).next_scene_id || (el.type === 'choice' && (el.choiceOptions || []).some(opt => (opt as any).next_scene_id)));
                 return (
                   <GraphNode
                     key={node.block.id || i}

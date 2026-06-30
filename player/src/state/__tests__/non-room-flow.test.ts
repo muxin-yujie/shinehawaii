@@ -1,182 +1,89 @@
 import { describe, expect, it } from 'vitest';
 import { resolveNonRoomExit } from '../nonRoomFlow';
 
-describe('resolveNonRoomExit', () => {
-  it('block 末尾优先走随机 branch', () => {
+describe('resolveNonRoomExit (Round 2)', () => {
+  // ── 线性推进 ──
+
+  it('非 block 末尾默认线性前进', () => {
+    expect(resolveNonRoomExit({ isBlockEnd: false })).toEqual({ kind: 'advance_linear' });
+  });
+
+  it('block 末尾无下一个节点 → finish_block', () => {
+    expect(resolveNonRoomExit({ isBlockEnd: true, mainFlowNode: null })).toEqual({ kind: 'finish_block' });
+  });
+
+  it('block 末尾下一个是 block 节点 → finish_block', () => {
+    expect(resolveNonRoomExit({
+      isBlockEnd: true,
+      mainFlowNode: { id: 'n1', kind: 'block', blockId: 'b1' } as any,
+    })).toEqual({ kind: 'finish_block' });
+  });
+
+  it('block 末尾下一个是 room 节点 → finish_block', () => {
+    expect(resolveNonRoomExit({
+      isBlockEnd: true,
+      mainFlowNode: { id: 'n1', kind: 'room', roomId: 'r1' } as any,
+    })).toEqual({ kind: 'finish_block' });
+  });
+
+  // ── choice_branch ──
+
+  it('下一个是 choice_branch → await_choice', () => {
+    expect(resolveNonRoomExit({
+      isBlockEnd: true,
+      mainFlowNode: {
+        id: 'n1',
+        kind: 'choice_branch',
+        sourceBlockId: 'b1',
+        sourceElementId: 'e1',
+        branches: [
+          { id: 'br1', optionId: 'opt1', targetNodeId: 'n2' },
+          { id: 'br2', optionId: 'opt2', targetNodeId: 'n3' },
+        ],
+      } as any,
+    })).toEqual({ kind: 'await_choice', sourceBlockId: 'b1', sourceElementId: 'e1' });
+  });
+
+  // ── random_branch ──
+
+  it('下一个是 random_branch → 按权重随机选', () => {
     const result = resolveNonRoomExit({
       isBlockEnd: true,
-      currentElement: { next_scene_id: 'scene-fallback' } as any,
-      block: {
+      mainFlowNode: {
+        id: 'n1',
+        kind: 'random_branch',
         branches: [
-          { id: 'a', next_scene_id: 'scene-a', weight: 1 },
-          { id: 'b', next_scene_id: 'scene-b', weight: 3 },
+          { id: 'br1', weight: 1, targetNodeId: 'n2' },
+          { id: 'br2', weight: 3, targetNodeId: 'n3' },
         ],
       } as any,
       random: () => 0.6,
     });
-
-    expect(result).toEqual({
-      kind: 'jump_to_scene',
-      sceneId: 'scene-b',
-      source: 'branch',
-    });
+    // 0.6 * 4 = 2.4 → roll through br1(1) → remaining 1.4 → br2(3) → returns n3
+    expect(result).toEqual({ kind: 'random_jump', targetBlockId: 'n3' });
   });
 
-  it('非 block 末尾可以按元素 next_scene_id 跳转', () => {
-    const result = resolveNonRoomExit({
-      isBlockEnd: false,
-      currentElement: { next_scene_id: 'scene-next' } as any,
-      block: null,
-    });
-
-    expect(result).toEqual({
-      kind: 'jump_to_scene',
-      sceneId: 'scene-next',
-      source: 'element',
-    });
-  });
-
-  it('block 末尾没有 branch 时兼容元素 next_scene_id', () => {
-    const result = resolveNonRoomExit({
+  it('random_branch 权重全为零 → finish_block', () => {
+    expect(resolveNonRoomExit({
       isBlockEnd: true,
-      currentElement: { next_scene_id: 'scene-tail' } as any,
-      block: { branches: [] } as any,
-    });
-
-    expect(result).toEqual({
-      kind: 'jump_to_scene',
-      sceneId: 'scene-tail',
-      source: 'element',
-    });
-  });
-
-  it('block 末尾默认结束 block', () => {
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: true,
-        currentElement: null,
-        block: null,
-      })
-    ).toEqual({ kind: 'finish_block' });
-  });
-
-  it('中间元素默认线性前进', () => {
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: false,
-        currentElement: null,
-        block: null,
-      })
-    ).toEqual({ kind: 'advance_linear' });
-  });
-
-  // ── 边界测试 ──
-
-  it('branch totalWeight 为 0 时降级到元素 next_scene_id', () => {
-    const result = resolveNonRoomExit({
-      isBlockEnd: true,
-      currentElement: { next_scene_id: 'scene-fallback' } as any,
-      block: {
+      mainFlowNode: {
+        id: 'n1',
+        kind: 'random_branch',
         branches: [
-          { id: 'a', next_scene_id: 'scene-a', weight: 0 },
-          { id: 'b', next_scene_id: 'scene-b', weight: 0 },
+          { id: 'br1', weight: 0, targetNodeId: 'n2' },
         ],
       } as any,
-    });
-
-    expect(result).toEqual({
-      kind: 'jump_to_scene',
-      sceneId: 'scene-fallback',
-      source: 'element',
-    });
+    })).toEqual({ kind: 'finish_block' });
   });
 
-  it('branch 权重和为 0 且无 next_scene_id 时结束 block', () => {
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: true,
-        currentElement: { next_scene_id: '' } as any,
-        block: {
-          branches: [{ id: 'a', next_scene_id: 'scene-a', weight: 0 }],
-        } as any,
-      })
-    ).toEqual({ kind: 'finish_block' });
-  });
-
-  it('currentElement 为 null 时默认线性', () => {
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: false,
-        currentElement: null,
-        block: { branches: [] } as any,
-      })
-    ).toEqual({ kind: 'advance_linear' });
-  });
-
-  it('next_scene_id 为 undefined 时不会触发跳转', () => {
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: false,
-        currentElement: {} as any,
-        block: null,
-      })
-    ).toEqual({ kind: 'advance_linear' });
-  });
-
-  it('单元素 block 末尾无分支无跳转时结束', () => {
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: true,
-        currentElement: { next_scene_id: null } as any,
-        block: { branches: null as any } as any,
-      })
-    ).toEqual({ kind: 'finish_block' });
-  });
-
-  // ── Phase 5: CA is Room-only ──
-
-  it('non-room block: completionAction is NOT in resolver contract (CA is Room-only)', () => {
-    // resolveNonRoomExit does NOT accept completionAction as input.
-    // This test confirms the resolver contract: only branches + element.next_scene_id
-    // are consumed. CA is handled separately in finishBlock() for Room blocks only.
-    const result = resolveNonRoomExit({
+  it('random_branch 空分支列表 → finish_block', () => {
+    expect(resolveNonRoomExit({
       isBlockEnd: true,
-      currentElement: null,
-      block: { branches: [] } as any,
-    });
-    // Even if this block had a completionAction, the resolver would not see it.
-    // Non-room block end → finish_block → mainFlowNode chain.
-    expect(result).toEqual({ kind: 'finish_block' });
-  });
-
-  it('non-room linear block: 无分支无跳转 → advance_linear（中间元素）', () => {
-    // Middle of a non-room block, no branch, no next_scene_id → keep advancing.
-    expect(
-      resolveNonRoomExit({
-        isBlockEnd: false,
-        currentElement: { next_scene_id: '' } as any,
-        block: { branches: [] } as any,
-      })
-    ).toEqual({ kind: 'advance_linear' });
-  });
-
-  it('non-room block end: 随机 branch 生效', () => {
-    // Block end with weighted branches → random branch jump.
-    const result = resolveNonRoomExit({
-      isBlockEnd: true,
-      currentElement: null,
-      block: {
-        branches: [
-          { id: 'b1', next_scene_id: 'scene-a', weight: 1 },
-          { id: 'b2', next_scene_id: 'scene-b', weight: 1 },
-        ],
+      mainFlowNode: {
+        id: 'n1',
+        kind: 'random_branch',
+        branches: [],
       } as any,
-      random: () => 0.3,
-    });
-    expect(result).toEqual({
-      kind: 'jump_to_scene',
-      sceneId: 'scene-a',
-      source: 'branch',
-    });
+    })).toEqual({ kind: 'finish_block' });
   });
 });

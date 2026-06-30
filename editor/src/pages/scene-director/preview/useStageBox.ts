@@ -7,7 +7,7 @@
 //
 // import 走 @core 别名,不依赖目录层级。
 import { useCallback, useRef, useState } from 'react';
-import { fitStageBox } from '@core/stageLayout.js';
+import { fitStageBox } from '@shared/stageLayout.js';
 
 /**
  * 返回 { ref, w, h }:把 ref 挂到舞台容器上,w/h 会随容器尺寸按 fitStageBox 等比更新。

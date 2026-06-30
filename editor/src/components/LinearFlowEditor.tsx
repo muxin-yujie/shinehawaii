@@ -11,7 +11,7 @@ export type FlowEdgeView =
 /** 一个流程节点的 ViewModel */
 export type FlowNodeView = {
   id: string;
-  kind: 'block' | 'room' | 'terminal';
+  kind: 'block' | 'room' | 'choice_branch' | 'random_branch' | 'terminal';
   label: string;
   subLabel?: string;
   icon?: string;
@@ -24,7 +24,7 @@ export type FlowNodeView = {
 // ═══════════ Layout Engine ═══════════
 
 type LayoutNode = { nodeId: string; col: number; row: number };
-type LayoutEdge = { edgeId: string; fromCol: number; fromRow: number; toCol: number; toRow: number; type: string; label?: string };
+type LayoutEdge = { edgeId: string; sourceId: string; targetId: string; fromCol: number; fromRow: number; toCol: number; toRow: number; type: string; label?: string };
 
 export function computeLayout(nodes: FlowNodeView[]): { positions: LayoutNode[]; edges: LayoutEdge[]; cols: number; rows: number } {
   const positions: LayoutNode[] = [];
@@ -79,7 +79,7 @@ export function computeLayout(nodes: FlowNodeView[]): { positions: LayoutNode[];
     for (const e of node.edges) {
       const toPos = colMap.get(e.targetId);
       if (toPos === undefined) continue;
-      edges.push({ edgeId: e.id, fromCol: fromPos, fromRow: rowMap.get(node.id)??0, toCol: toPos, toRow: rowMap.get(e.targetId)??0, type: e.type, label: 'label' in e ? (e as any).label : undefined });
+      edges.push({ edgeId: e.id, sourceId: node.id, targetId: e.targetId, fromCol: fromPos, fromRow: rowMap.get(node.id)??0, toCol: toPos, toRow: rowMap.get(e.targetId)??0, type: e.type, label: 'label' in e ? (e as any).label : undefined });
     }
   }
 
@@ -96,7 +96,7 @@ type FlowEditorProps = {
   onSelectNode: (nodeId: string) => void;
   insertKinds?: string[];
   renderInsertLabel?: (kind: string) => string;
-  onInsertOnEdge: (edgeId: string, kind: string) => void;
+  onInsertOnEdge: (edgeId: string, kind: string, sourceId: string, targetId: string) => void;
   onDeleteNode: (nodeId: string) => void;
   renderCard?: (node: FlowNodeView) => React.ReactNode;
   renderEmpty?: () => React.ReactNode;
@@ -140,6 +140,40 @@ export function FlowEditor({ nodes, activeId, onSelectNode, onInsertOnEdge, onDe
             </g>;
           })}
         </svg>
+        {/* Edge 插入按钮层 */}
+        {insertKinds && insertKinds.length > 0 && layout.edges.map(e => {
+          const fx = e.fromCol * COL_W + CARD_W/2 + 30;
+          const fy = e.fromRow * ROW_H + ROW_H/2 + 20;
+          const tx = e.toCol * COL_W + CARD_W/2 + 30;
+          const ty = e.toRow * ROW_H + ROW_H/2 + 20;
+          const midX = (fx + tx) / 2;
+          const midY = (fy + ty) / 2;
+          return (
+            <div key={`ins-${e.edgeId}`} style={{
+              position: 'absolute', left: midX, top: midY,
+              transform: 'translate(-50%, -50%)', zIndex: 3,
+              display: 'flex', gap: 2,
+            }}>
+              {insertKinds.map(kind => (
+                <button key={kind}
+                  onClick={(ev) => { ev.stopPropagation(); onInsertOnEdge(e.edgeId, kind, e.sourceId, e.targetId); }}
+                  title={renderInsertLabel ? renderInsertLabel(kind) : `+${kind}`}
+                  style={{
+                    width: 20, height: 20, borderRadius: '50%',
+                    border: kind === 'room' ? '1.5px solid #86EFAC' : '1.5px solid #FF69B4',
+                    background: kind === 'room' ? '#F0FDF4' : '#FFF0F5',
+                    color: kind === 'room' ? '#166534' : '#BE185D',
+                    fontSize: 10, fontWeight: 700, cursor: 'pointer',
+                    lineHeight: '18px', padding: 0,
+                    opacity: 0.75,
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
+                  onMouseLeave={e => (e.currentTarget.style.opacity = '0.75')}
+                >+</button>
+              ))}
+            </div>
+          );
+        })}
         {/* 卡片层 */}
         {layout.positions.map(p => {
           const node = nodeMap.get(p.nodeId);

@@ -1,5 +1,5 @@
 /**
- * core/dialogueRuntime.js
+ * shared/dialogueRuntime.js
  * ──────────────────────────────────────────────────────────────────────────
  * 框架无关的对话引擎。从 editor 的 useDialoguePreview hook 逐行移植而来。
  *
@@ -15,9 +15,9 @@
  * 纯 .js + 只 import shared 下的 .js —— editor(Vite) 与 player.html(无打包) 都能直接 import。
  */
 
-import { matchesAnyKeyword } from '../shared/keyLineMatch.js';
-import { FAREWELL_LIST_SORTED } from '../shared/farewellKeywords.ts';
-import { evaluateCondition } from '../shared/conditionEvaluator.js';
+import { matchesAnyKeyword } from './keyLineMatch.js';
+import { FAREWELL_LIST_SORTED } from './farewellKeywords.ts';
+import { evaluateCondition } from './conditionEvaluator.js';
 
 // ═══════════════════════════════ Action Engine ═══════════════════════════════
 

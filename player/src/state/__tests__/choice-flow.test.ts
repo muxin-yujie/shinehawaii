@@ -2,15 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { resolveChoiceCompatibility } from '../choiceFlow';
 
 describe('resolveChoiceCompatibility', () => {
-  it('有 nextSceneId 时返回 jump_to_scene', () => {
-    expect(
-      resolveChoiceCompatibility({ nextSceneId: 'scene-1' })
-    ).toEqual({
-      kind: 'compat_jump_to_scene',
-      sceneId: 'scene-1',
-    });
-  });
-
   it('没有 nextSceneId 时返回 advance_linear', () => {
     expect(
       resolveChoiceCompatibility({ nextSceneId: '' })
@@ -54,19 +45,14 @@ describe('resolveChoiceCompatibility', () => {
     ).toEqual({ kind: 'advance_linear' });
   });
 
-  // ── Phase 5: compat path must still work for legacy data ──
-
-  it('Phase 5 compat: non-room choice jump via next_scene_id 仍然工作', () => {
-    // When old scene data has choiceOptions[].next_scene_id and inRoom=false,
-    // the compat path resolves to compat_jump_to_scene. This is the SINGLE
-    // compat entry point for non-room choices — do not add new ones.
+  it('非 room choice: nextSceneId 不再产生 compat_jump_to_scene（已删除）', () => {
+    // 非 room choice 跳转改由 mainFlowNodes 管理
     expect(
       resolveChoiceCompatibility({ nextSceneId: 'scene-legacy', inRoom: false })
-    ).toEqual({ kind: 'compat_jump_to_scene', sceneId: 'scene-legacy' });
+    ).toEqual({ kind: 'advance_linear' });
   });
 
-  it('Phase 5 compat: room 内 choice 走 compat_room_interaction 路径', () => {
-    // Room choice compat must remain functional — room is out of scope for Phase 5.
+  it('room 内 choice 走 compat_room_interaction 路径', () => {
     expect(
       resolveChoiceCompatibility({ nextSceneId: 'scene-room', inRoom: true })
     ).toEqual({ kind: 'compat_room_interaction', sceneId: 'scene-room' });

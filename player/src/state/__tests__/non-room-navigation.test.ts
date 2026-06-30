@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   getBlockStartGlobalIndexBySceneId,
-  getNextNonRoomIndexFromElement,
   isLastElementOfBlock,
 } from '../nonRoomNavigation';
 
@@ -14,18 +13,6 @@ describe('nonRoomNavigation', () => {
 
   it('按 scene_id 找到 block 起始全局下标', () => {
     expect(getBlockStartGlobalIndexBySceneId(blocks, 'scene-2')).toBe(2);
-  });
-
-  it('next_scene_id 存在时返回目标 block 起始下标', () => {
-    expect(
-      getNextNonRoomIndexFromElement(blocks, { next_scene_id: 'scene-3' }, 99)
-    ).toBe(5);
-  });
-
-  it('next_scene_id 不存在时回退到 fallbackIndex', () => {
-    expect(
-      getNextNonRoomIndexFromElement(blocks, { next_scene_id: '' }, 7)
-    ).toBe(7);
   });
 
   it('能判断当前元素是否是 block 最后一个元素', () => {
@@ -46,18 +33,6 @@ describe('nonRoomNavigation', () => {
 
   it('空 blocks 数组返回 null', () => {
     expect(getBlockStartGlobalIndexBySceneId([], 'scene-1')).toBeNull();
-  });
-
-  it('element 为 null 时回退到 fallbackIndex', () => {
-    expect(
-      getNextNonRoomIndexFromElement(blocks, null, 42)
-    ).toBe(42);
-  });
-
-  it('element 无 next_scene_id 时回退到 fallbackIndex', () => {
-    expect(
-      getNextNonRoomIndexFromElement(blocks, { next_scene_id: undefined }, 5)
-    ).toBe(5);
   });
 
   it('单元素 block 末尾判断', () => {

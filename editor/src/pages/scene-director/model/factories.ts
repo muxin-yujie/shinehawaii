@@ -5,7 +5,7 @@ import { idGen } from '../../utils';
 
 export const emptyElement = (order: number): SceneElement => ({
   id: idGen('elem'), element_id: '', element_name: '', type: 'dialogue', order,
-  next_element_id: '', next_scene_id: '',
+  next_element_id: '',
   ai_prompt: '', speakerId: '', generateMode: 'preset', textEn: '', textZh: '',
   backgroundAssetId: undefined, characterAssetIds: undefined,
   goal: '', mood: '', allowed_topics: [], forbidden_topics: [],

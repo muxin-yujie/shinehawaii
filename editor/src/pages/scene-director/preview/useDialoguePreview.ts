@@ -9,8 +9,8 @@
 import React from 'react';
 import type { Character, ScenePrompt } from '../../../data/types';
 import { generateNpcReply } from '../../../data/ai-generate';
-import { createDialogueRuntime } from '@core/dialogueRuntime.js';
-import type { StructuredDebugEvent } from '@core/dialogueRuntime.js';
+import { createDialogueRuntime } from '@shared/dialogueRuntime.js';
+import type { StructuredDebugEvent } from '@shared/dialogueRuntime.js';
 import { createSceneFlowRuntime, applyDialogueVariablePatch } from '../../../../../shared/sceneFlowRuntime.js';
 
 // 原 760–771

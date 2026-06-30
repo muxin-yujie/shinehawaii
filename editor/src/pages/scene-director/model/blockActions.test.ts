@@ -8,6 +8,8 @@ import { describe, it, expect } from 'vitest';
 import {
   deleteBlockAndReconnect,
   addBlock,
+  deleteRoomAndCascade,
+  getRoomDeletionImpact,
 } from './blockActions';
 
 // ── 最小 fixture(只放函数会读的字段,故意不补全 ScenePrompt/SceneBlock 其余字段)──
@@ -99,6 +101,23 @@ describe('deleteBlockAndReconnect', () => {
     deleteBlockAndReconnect(s, 'B');
     expect(JSON.stringify(s)).toBe(snapshot);
   });
+  it('delete block also relinks mainFlowNodes nextNodeId', () => {
+    const s = {
+      ...scene([blk('A'), blk('B'), blk('C')]),
+      mainFlowNodes: [
+        { id: 'mf-a', kind: 'block', blockId: 'A', nextNodeId: 'mf-b' },
+        { id: 'mf-b', kind: 'block', blockId: 'B', nextNodeId: 'mf-c' },
+        { id: 'mf-c', kind: 'block', blockId: 'C' },
+      ],
+    };
+
+    const out = deleteBlockAndReconnect(s, 'B');
+
+    expect(out.mainFlowNodes).toEqual([
+      { id: 'mf-a', kind: 'block', blockId: 'A', nextNodeId: 'mf-c' },
+      { id: 'mf-c', kind: 'block', blockId: 'C', nextNodeId: undefined },
+    ]);
+  });
 });
 
 describe('addBlock', () => {
@@ -125,5 +144,69 @@ describe('addBlock', () => {
     const s = scene([blk('A')]);
     const { scene: out } = addBlock(s, blk('NEW'), 'NOPE');
     expect(out.sceneBlocks.map((b: any) => b.id)).toEqual(['A', 'NEW']);
+  });
+});
+
+describe('deleteRoomAndCascade', () => {
+  it('removes the room and all descendant room data while preserving unrelated content', () => {
+    const s: any = {
+      id: 'scene-room',
+      eventId: 'e1',
+      rooms: [
+        { id: 'room-1', name: 'Room 1' },
+        { id: 'room-2', name: 'Room 2' },
+      ],
+      positions: [
+        { id: 'pos-1', roomId: 'room-1', name: 'P1' },
+        { id: 'pos-2', roomId: 'room-1', name: 'P2' },
+        { id: 'pos-3', roomId: 'room-2', name: 'P3' },
+      ],
+      variants: [
+        { id: 'var-1', positionId: 'pos-1', name: 'V1' },
+        { id: 'var-2', positionId: 'pos-2', name: 'V2' },
+        { id: 'var-3', positionId: 'pos-3', name: 'V3' },
+      ],
+      connections: [
+        { id: 'conn-1', roomId: 'room-1' },
+        { id: 'conn-2', roomId: 'room-2' },
+      ],
+      sceneBlocks: [
+        { ...blk('B-room-1a'), positionVariantId: 'var-1' },
+        { ...blk('B-room-1b'), positionVariantId: 'var-2' },
+        { ...blk('B-room-2'), positionVariantId: 'var-3' },
+        blk('B-main', nextBlock('B-room-1a')),
+        blk('B-entry', nextBlock('B-main')),
+      ],
+      mainFlowNodes: [
+        { id: 'mf-room-1', kind: 'room', roomId: 'room-1', nextNodeId: 'mf-main' },
+        { id: 'mf-main', kind: 'block', blockId: 'B-main', nextNodeId: 'mf-entry' },
+        { id: 'mf-entry', kind: 'block', blockId: 'B-entry', nextNodeId: 'mf-room-2' },
+        { id: 'mf-room-2', kind: 'room', roomId: 'room-2' },
+      ],
+    };
+
+    expect(getRoomDeletionImpact(s, 'room-1')).toEqual({
+      positionIds: ['pos-1', 'pos-2'],
+      variantIds: ['var-1', 'var-2'],
+      affectedBlockIds: ['B-room-1a', 'B-room-1b'],
+      affectedMainFlowNodeIds: ['mf-room-1'],
+    });
+
+    const out = deleteRoomAndCascade(s, 'room-1');
+
+    expect(out.rooms).toEqual([{ id: 'room-2', name: 'Room 2' }]);
+    expect(out.positions).toEqual([{ id: 'pos-3', roomId: 'room-2', name: 'P3' }]);
+    expect(out.variants).toEqual([{ id: 'var-3', positionId: 'pos-3', name: 'V3' }]);
+    expect(out.connections).toEqual([{ id: 'conn-2', roomId: 'room-2' }]);
+    expect(out.sceneBlocks.map((b: any) => b.id)).toEqual(['B-room-2', 'B-main', 'B-entry']);
+    expect(out.sceneBlocks.find((b: any) => b.id === 'B-main')!.completionAction).toEqual(nextBlock('B-room-1a'));
+    expect(out.sceneBlocks.find((b: any) => b.id === 'B-entry')!.completionAction).toEqual(nextBlock('B-main'));
+    expect(out.mainFlowNodes).toEqual([
+      { id: 'mf-main', kind: 'block', blockId: 'B-main', nextNodeId: 'mf-entry' },
+      { id: 'mf-entry', kind: 'block', blockId: 'B-entry', nextNodeId: 'mf-room-2' },
+      { id: 'mf-room-2', kind: 'room', roomId: 'room-2' },
+    ]);
+    expect(s.rooms).toHaveLength(2);
+    expect(s.sceneBlocks.map((b: any) => b.id)).toEqual(['B-room-1a', 'B-room-1b', 'B-room-2', 'B-main', 'B-entry']);
   });
 });

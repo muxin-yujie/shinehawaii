@@ -39,13 +39,11 @@
       "electron/**/*",
       "../server/**/*",
       "../shared/**/*",
-      "../core/**/*",
       "!../server/node_modules"
     ],
     "extraResources": [
       { "from": "../server", "to": "server" },
-      { "from": "../shared", "to": "shared" },
-      { "from": "../core", "to": "core" }
+      { "from": "../shared", "to": "shared" }
     ],
     "win": {
       "target": "nsis",

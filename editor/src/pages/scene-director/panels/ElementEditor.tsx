@@ -321,29 +321,18 @@ export const ElementEditor: React.FC<{
                 {/* choice */}
                 {el.type === 'choice' && (
                   <div>
-                    <div style={{ display:'flex',justifyContent:'space-between',marginBottom:4 }}>
-                      <div style={{display:'flex',alignItems:'center',gap:6}}>
-                        <span style={{ fontSize:10,fontWeight:600,color:'#999' }}>选项</span>
-                        {(() => {
-                          const targets = new Set((el.choiceOptions||[]).map(o => o.next_scene_id).filter(Boolean));
-                          const isBranch = targets.size >= 2;
-                          return isBranch
-                            ? <span style={{fontSize:7,color:'#DC2626',background:'#FEE2E2',padding:'1px 5px',borderRadius:4,fontWeight:700}}>BRANCH</span>
-                            : <span style={{fontSize:7,color:'#16A34A',background:'#DCFCE7',padding:'1px 5px',borderRadius:4,fontWeight:700}}>LINEAR</span>;
-                        })()}
-                      </div>
-                      <button onClick={() => updateElement({...el, choiceOptions: [...(el.choiceOptions||[]), {id:idGen('ch'),text:'',next_scene_id:''}] })}
+                    <div style={{ display:'flex',justifyContent:'space-between',marginBottom:4,alignItems:'center' }}>
+                      <span style={{ fontSize:10,fontWeight:600,color:'#999' }}>选项</span>
+                      <button onClick={() => updateElement({...el, choiceOptions: [...(el.choiceOptions||[]), {id:idGen('ch'),text:''}] })}
                         style={{ border:0,background:'none',fontSize:14,color:'#FF69B4',cursor:'pointer' }}>+</button>
+                    </div>
+                    <div style={{ fontSize:8,color:'#999',marginBottom:6,lineHeight:1.4 }}>
+                      选项跳转目标改由主流程（MainFlowNodes）管理，不再在元素层级编辑。
                     </div>
                     {(el.choiceOptions||[]).map((ch, idx) => (
                       <div key={ch.id} style={{ padding:6,marginBottom:4,border:'1px solid #eee',borderRadius:6,background:'#fafafa' }}>
                         <input value={ch.text} onChange={e => { const cs=[...(el.choiceOptions||[])]; cs[idx]={...ch,text:e.target.value}; updateElement({...el,choiceOptions:cs}); }}
-                          placeholder="选项文本" style={{ width:'100%',padding:3,fontSize:10,border:'1px solid #e0e0e0',borderRadius:4,marginBottom:2 }} />
-                        <select value={ch.next_scene_id} onChange={e => { const cs=[...(el.choiceOptions||[])]; cs[idx]={...ch,next_scene_id:e.target.value}; updateElement({...el,choiceOptions:cs}); }}
-                          style={{ width:'100%',padding:3,fontSize:10,border:'1px solid #e0e0e0',borderRadius:4 }}>
-                          <option value="">跳转到…</option>
-                          {sceneBlocks.map(b => <option key={b.id} value={b.scene_id || b.id}>{b.scene_name||b.scene_id||b.id}</option>)}
-                        </select>
+                          placeholder="选项文本" style={{ width:'100%',padding:3,fontSize:10,border:'1px solid #e0e0e0',borderRadius:4 }} />
                         <button onClick={() => updateElement({...el, choiceOptions: (el.choiceOptions||[]).filter((_,i)=>i!==idx) })}
                           style={{ border:0,background:'none',fontSize:9,color:'#E53935',cursor:'pointer',marginTop:2 }}>× 删除</button>
                       </div>

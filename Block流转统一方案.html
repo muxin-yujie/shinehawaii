@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block 流转统一方案</title>
+<style>
+  :root {
+    --pink-50: #fef6f9; --pink-100: #fce4ec; --pink-200: #f8bbd0;
+    --pink-400: #ec407a; --pink-500: #d81b60; --pink-600: #ad1457;
+    --amber: #e65100; --green: #2e7d32;
+    --text: #2c1810; --text-light: #5d4037;
+    --bg: #fefaf6; --card: #fff; --radius: 12px;
+  }
+  body{font-family:"Noto Serif SC",Georgia,serif;background:var(--bg);color:var(--text);line-height:1.85;font-size:16px;max-width:800px;margin:0 auto;padding:36px 20px 80px}
+  h1{font-size:28px;color:var(--pink-600);border-left:4px solid var(--pink-400);padding-left:16px;margin:40px 0 20px}
+  h2{font-size:20px;color:var(--pink-600);margin:36px 0 12px}
+  .card{background:var(--card);border-radius:var(--radius);padding:20px 24px;margin:16px 0;border:1px solid var(--pink-100);box-shadow:0 2px 12px rgba(136,14,79,0.06)}
+  .code-block{background:#fdf2f8;border-radius:var(--radius);padding:16px 20px;margin:12px 0;border:1px dashed var(--pink-200);font-family:"SF Mono","Consolas",monospace;font-size:13px;line-height:1.9;overflow-x:auto}
+  .code-block .keyword{color:#7c3aed}
+  .code-block .string{color:#059669}
+  .code-block .comment{color:#9ca3af;font-style:italic}
+  .code-block .fn{color:#d81b60}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  thead th{background:var(--pink-50);padding:8px 12px;text-align:left;border-bottom:2px solid var(--pink-200)}
+  tbody td{padding:8px 12px;border-bottom:1px solid var(--pink-100)}
+  .arrow{text-align:center;font-size:24px;color:var(--pink-400);padding:4px 0}
+  .step{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:15px}
+  .step .num{width:28px;height:28px;background:var(--pink-500);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+  .badge-old{background:#fce4ec;color:#c62828}
+  .badge-new{background:#e8f5e9;color:var(--green)}
+</style>
+</head>
+<body>
+
+<h1>Block 流转统一方案</h1>
+<p style="color:var(--text-light)">把散在四处的「跳 block」收进一个门</p>
+
+<!-- ===== 核心思路 ===== -->
+<h2>一句话</h2>
+<div class="card">
+  <p><strong>choice 和 branch 不再自己跳。</strong>它们只在纸上写字，然后走门。</p>
+  <p>门只做一件事：看纸上写的什么，去那个地方。</p>
+</div>
+
+<!-- ===== 改什么 ===== -->
+<h2>改三样东西</h2>
+
+<div class="step"><span class="num">1</span><span>造一个「门」—— <strong>finishBlock()</strong>，全游戏只有这一个地方会跳 block</span></div>
+<div class="step"><span class="num">2</span><span>choice 改了——选完<strong>不自己跳</strong>，改在纸上写字，然后叫门</span></div>
+<div class="step"><span class="num">3</span><span>branch 改了——抽完<strong>不自己跳</strong>，改在纸上写字，然后叫门</span></div>
+
+<!-- ===== 改法 1 ===== -->
+<h2>改法一：造门 finishBlock()</h2>
+
+<div class="code-block">
+<span class="keyword">function</span> <span class="fn">finishBlock</span>() {<br>
+&nbsp;&nbsp;<span class="comment">// 1. 找到手头这张纸</span><br>
+&nbsp;&nbsp;<span class="keyword">const</span> curBlock = blocksRef.current.find(b => b.id === currentBlockId);<br>
+&nbsp;&nbsp;<span class="keyword">if</span> (!curBlock) <span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;<span class="comment">// 2. 看纸最下面写了什么</span><br>
+&nbsp;&nbsp;<span class="keyword">const</span> ca = curBlock.completionAction;<br>
+<br>
+&nbsp;&nbsp;<span class="comment">// 3. 没写字 → L1 自动找 order 下一个，L4 停住</span><br>
+&nbsp;&nbsp;<span class="keyword">if</span> (!ca) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!curBlock.positionVariantId) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// L1 主流程 block：找下一个 L1 block</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> l1Blocks = blocksRef.current<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.filter(b => !b.positionVariantId)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.sort((a, b) => a.order - b.order);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> myIdx = l1Blocks.findIndex(b => b.id === curBlock.id);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> nextBlock = l1Blocks[myIdx + 1];<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (nextBlock) enterBlock(nextBlock.id);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">else</span> endEvent(); <span class="comment">// 最后一张，场景结束</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// L4 房间 block：停住等玩家</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;<span class="comment">// 4. 写了字：按路标走</span><br>
+&nbsp;&nbsp;<span class="keyword">if</span> (ca.type === <span class="string">'hold'</span>) { <span class="keyword">return</span>; }<br>
+&nbsp;&nbsp;<span class="keyword">if</span> (ca.type === <span class="string">'next_block'</span> || ca.type === <span class="string">'choice_branch'</span> || ca.type === <span class="string">'random_branch'</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;enterBlock(ca.targetBlockId);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<span class="keyword">if</span> (ca.type === <span class="string">'return_position'</span> || ca.type === <span class="string">'leave_room'</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Room 的事，走 flowRuntime，不改</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;flowRef.current?.completeBlock();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;refreshFlow();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+&nbsp;&nbsp;}<br>
+}<br>
+<br>
+<span class="comment">// enterBlock：全游戏只有这里会跳 block</span><br>
+<span class="keyword">function</span> <span class="fn">enterBlock</span>(blockId) {<br>
+&nbsp;&nbsp;<span class="keyword">const</span> bi = blocksRef.current.findIndex(b => b.id === blockId);<br>
+&nbsp;&nbsp;<span class="keyword">if</span> (bi < 0) <span class="keyword">return</span>;<br>
+&nbsp;&nbsp;elemIdxRef.current = 0; &nbsp;<span class="comment">// 从第一个元素开始</span><br>
+&nbsp;&nbsp;currentBlockId = blockId; &nbsp;<span class="comment">// 记住当前 block</span><br>
+&nbsp;&nbsp;<span class="comment">// ... 渲染这个 block 的第一个元素 ...</span><br>
+}
+</div>
+
+<!-- ===== 改法 2 ===== -->
+<h2>改法二：choice 不自己跳了</h2>
+
+<table>
+  <thead><tr><th width="50%"><span class="badge badge-old">现在</span></th><th width="50%"><span class="badge badge-new">改成</span></th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <div class="code-block" style="margin:0;font-size:12px;">
+<span class="comment">// 找 target 是第几个 block</span><br>
+<span class="keyword">const</span> targetIdx = blocksRef.current<br>
+&nbsp;&nbsp;.findIndex(b => b.scene_id === option.next_scene_id);<br>
+<span class="comment">// 算它前面有多少元素</span><br>
+<span class="keyword">let</span> globalIdx = 0;<br>
+<span class="keyword">for</span> (<span class="keyword">let</span> bi = 0; bi < targetIdx; bi++) {<br>
+&nbsp;&nbsp;globalIdx += (blocksRef.current[bi]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;?.elements?.length || 0);<br>
+}<br>
+<span class="comment">// 跳到那个数字</span><br>
+advanceToElement(globalIdx);
+        </div>
+      </td>
+      <td>
+        <div class="code-block" style="margin:0;font-size:12px;">
+<span class="comment">// 写字</span><br>
+curBlock.completionAction = {<br>
+&nbsp;&nbsp;type: <span class="string">'choice_branch'</span>,<br>
+&nbsp;&nbsp;targetBlockId: option.next_scene_id<br>
+};<br>
+<span class="comment">// 走门</span><br>
+finishBlock();
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== 改法 3 ===== -->
+<h2>改法三：branch 不自己跳了</h2>
+
+<table>
+  <thead><tr><th width="50%"><span class="badge badge-old">现在</span></th><th width="50%"><span class="badge badge-new">改成</span></th></tr></thead>
+  <tbody>
+    <tr>
+      <td>
+        <div class="code-block" style="margin:0;font-size:12px;">
+<span class="comment">// 加权随机抽一个</span><br>
+<span class="keyword">const</span> picked = 摇骰子(branches);<br>
+<span class="comment">// 找 target 算全局索引</span><br>
+<span class="keyword">const</span> targetIdx = blocksRef.current<br>
+&nbsp;&nbsp;.findIndex(b => b.scene_id === picked);<br>
+<span class="keyword">let</span> globalIdx = 0;<br>
+<span class="keyword">for</span> (...) globalIdx += ...;<br>
+advanceToElement(globalIdx);
+        </div>
+      </td>
+      <td>
+        <div class="code-block" style="margin:0;font-size:12px;">
+<span class="comment">// 写字</span><br>
+curBlock.completionAction = {<br>
+&nbsp;&nbsp;type: <span class="string">'random_branch'</span>,<br>
+&nbsp;&nbsp;targetBlockId: picked<br>
+};<br>
+<span class="comment">// 走门</span><br>
+finishBlock();
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== 效果 ===== -->
+<h2>改之前 vs 改之后</h2>
+
+<div class="card">
+  <p><strong>现在：</strong>四个地方各算各的全局索引，各跳各的。</p>
+  <p style="margin-top:8px"><strong>改之后：</strong>写到的地方只有 <code>curBlock.completionAction = ...</code><br>
+  跳到的地方只有 <code>enterBlock()</code><br>
+  决定去哪的地方只有 <code>finishBlock()</code></p>
+</div>
+
+<div class="card" style="background:var(--pink-50)">
+  <p><strong>不动的东西：</strong></p>
+  <ul style="margin:8px 0 0 0;padding-left:20px">
+    <li>CA 六种类型不变</li>
+    <li>L4 的 return_position / leave_room 走 flowRuntime 不变</li>
+    <li>编辑器不改</li>
+    <li>方向键导航不动</li>
+  </ul>
+</div>
+
+</body>
+</html>

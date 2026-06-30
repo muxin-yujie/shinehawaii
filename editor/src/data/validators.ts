@@ -68,6 +68,62 @@ export function validateAll(data: GameData): ValidationError[] {
     }
   }
 
+  for (const scene of data.scenePrompts || []) {
+    const sceneName = scene.name || scene.id;
+    let endEventCount = 0;
+
+    for (const block of scene.sceneBlocks || []) {
+      for (const el of block.elements || []) {
+        if (el.type !== 'end_event') continue;
+        endEventCount += 1;
+
+        if (el.routeAction === 'next_event') {
+          if (!el.targetEventId) {
+            errors.push({
+              type: 'error',
+              category: 'scene',
+              message: `Scene "${sceneName}" has an end_event set to next_event without a target event.`,
+              ids: [scene.id, block.id, el.id],
+            });
+          } else {
+            if (!eventIds.has(el.targetEventId)) {
+              errors.push({
+                type: 'error',
+                category: 'scene',
+                message: `Scene "${sceneName}" end_event target "${el.targetEventId}" does not exist.`,
+                ids: [scene.id, block.id, el.id, el.targetEventId],
+              });
+            }
+            if (el.targetEventId === scene.eventId) {
+              errors.push({
+                type: 'warning',
+                category: 'scene',
+                message: `Scene "${sceneName}" end_event points back to the same event.`,
+                ids: [scene.id, block.id, el.id, el.targetEventId],
+              });
+            }
+          }
+        } else if (el.targetEventId) {
+          errors.push({
+            type: 'warning',
+            category: 'scene',
+            message: `Scene "${sceneName}" end_event has an unused targetEventId for route "${el.routeAction}".`,
+            ids: [scene.id, block.id, el.id, el.targetEventId],
+          });
+        }
+      }
+    }
+
+    if (endEventCount > 1) {
+      errors.push({
+        type: 'warning',
+        category: 'scene',
+        message: `Scene "${sceneName}" contains ${endEventCount} end_event elements; Player only reads the first one.`,
+        ids: [scene.id],
+      });
+    }
+  }
+
   return errors;
 }
 

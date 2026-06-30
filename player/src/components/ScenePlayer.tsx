@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { createDialogueRuntime, splitDialogueText, stripStars } from '@core/dialogueRuntime.js';
-import { fitStageBox, spriteHeightPx } from '@core/stageLayout.js';
+import { createDialogueRuntime, splitDialogueText, stripStars } from '@shared/dialogueRuntime.js';
+import { fitStageBox, spriteHeightPx } from '@shared/stageLayout.js';
 import { buildVisibleElementMap, refilterElements, canNavigateRoom, filterVisibleElements } from '../../../shared/roomRuntime.js';
 import { createSceneFlowRuntime, applyDialogueVariablePatch } from '../../../shared/sceneFlowRuntime.js';
 import { resolveAssetUrl } from '../data/game-loader';
@@ -9,7 +9,6 @@ import { collectWordsFromText } from '../state/game-state';
 import { resolveChoiceCompatibility } from '../state/choiceFlow';
 import {
   getBlockStartGlobalIndexBySceneId,
-  getNextNonRoomIndexFromElement,
   isLastElementOfBlock,
 } from '../state/nonRoomNavigation';
 import { resolveNonRoomExit } from '../state/nonRoomFlow';
@@ -130,6 +129,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   // Collected reward ids for this event.
   const collectedRewardsRef = useRef<string[]>([]);
   const jumpCountRef = useRef(0);  // Prevent infinite loops from legacy scene jumps.
+  const pendingChoiceRef = useRef<any>(null);  // Round 2: 待处理的 choice_branch 数据
   // BGM
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const bgmSrcRef = useRef('');
@@ -345,6 +345,75 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     return true;
   };
 
+  const resolveAndAdvanceNonRoomExit = (
+    curBlockIdx: number,
+    resolvedIsBlockEnd: boolean,
+    fallbackLinearIndex: number
+  ) => {
+    if (!resolvedIsBlockEnd) {
+      advanceToElement(fallbackLinearIndex);
+      return true;
+    }
+
+    const curBlock = curBlockIdx >= 0 ? blocksRef.current[curBlockIdx] : null;
+    const mainFlowNodes = scenePrompt?.mainFlowNodes || [];
+
+    // 找当前 block 在 mainFlowNodes 中的位置，取下一个节点判定出口类型
+    const curNodeIdx = mainFlowNodes.findIndex((n: any) => n.kind === 'block' && n.blockId === curBlock?.id);
+    const nextNode = curNodeIdx >= 0 ? mainFlowNodes[curNodeIdx + 1] : undefined;
+
+    const resolvedExit = resolveNonRoomExit({
+      isBlockEnd: true,
+      mainFlowNode: nextNode || null,
+    });
+
+    if (resolvedExit.kind === 'await_choice') {
+      // 找到 sourceBlock 里的 choice 元素，存 pending 数据并跳转到该元素
+      const srcBlock = blocksRef.current.find((b: any) => b.id === resolvedExit.sourceBlockId);
+      const srcEl = srcBlock?.elements?.find((e: any) => e.id === resolvedExit.sourceElementId);
+      if (srcEl?.choiceOptions && nextNode?.kind === 'choice_branch') {
+        pendingChoiceRef.current = {
+          element: srcEl,
+          branches: (nextNode as any).branches || [],
+          mainFlowNodeId: nextNode.id,
+        };
+        // 跳转到 choice 元素的全局位置，让粉点渲染出来
+        let globalIdx = 0;
+        for (let bi = 0; bi < blocksRef.current.length; bi++) {
+          if (blocksRef.current[bi].id === resolvedExit.sourceBlockId) {
+            const elIdx = (blocksRef.current[bi].elements || []).findIndex((e: any) => e.id === resolvedExit.sourceElementId);
+            if (elIdx >= 0) { globalIdx += elIdx; advanceToElement(globalIdx); return true; }
+          }
+          globalIdx += (blocksRef.current[bi]?.elements || []).length;
+        }
+      }
+    }
+
+    if (resolvedExit.kind === 'random_jump') {
+      // targetBlockId 是 mainFlowNode ID，需找到对应 block
+      const targetBlock = mainFlowNodes.find((n: any) => n.id === resolvedExit.targetBlockId);
+      if (targetBlock?.kind === 'block') {
+        const globalIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, targetBlock.blockId);
+        if (globalIdx !== null) {
+          advanceToElement(globalIdx);
+          return true;
+        }
+      }
+    }
+
+    if (resolvedExit.kind === 'finish_block') {
+      finishBlock(curBlockIdx);
+      return true;
+    }
+
+    if (resolvedExit.kind === 'advance_linear') {
+      advanceToElement(fallbackLinearIndex);
+      return true;
+    }
+
+    return false;
+  };
+
   // ─── BGM resolution: scan from block 0 to the current block ───
   const musicAssets = (gameData.assets || []).filter((a: any) => a.type === 'music' && a.url);
   const resolveBgmUrl = (): string => {
@@ -507,18 +576,21 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
             } else {
               flowRef.current?.completeBlock();
               refreshFlow();
-            }
-            return;
-          }
-          // Non-dialogue content finished; either advance inside the block or complete the block.
-          const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
-          const isLast = elemIdxRef.current >= elementsRef.current.length - 1
-            || blockForElementRef.current[elemIdxRef.current + 1] !== curBlockIdx;
-          if (isLast) {
-            finishBlock(curBlockIdx);
-          } else {
-            advanceToElement(elemIdxRef.current + 1);
-          }
+        }
+        return;
+      }
+      // Non-dialogue content finished; either advance inside the block or complete the block.
+      const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
+      const curElement = elementsRef.current[elemIdxRef.current];
+      const resolvedIsBlockEnd = isLastElementOfBlock(
+        blockForElementRef.current,
+        elementsRef.current.length,
+        elemIdxRef.current,
+        curBlockIdx
+      );
+      if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
+        return;
+      }
         }
       },
     });
@@ -549,7 +621,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       positions: scenePrompt.positions || [],
       variants: scenePrompt.variants || [],
       connections: (scenePrompt.connections || []) as any[],
-      mainFlowNodes: scenePrompt.mainFlowNodes || [],
+      mainFlowNodes: (scenePrompt.mainFlowNodes || []) as any[],
       onRoomCompleted: (result: any) => {
         console.log('[ScenePlayer] room_completed:', result);
         roomElemIdxRef.current = 0;
@@ -593,9 +665,9 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       if (entryNode.kind === 'room') {
         flowRef.current?.enterRoom(entryNode.roomId);
         refreshFlow(true);
-      } else {
+      } else if ((entryNode as any).kind === 'block') {
         // Block node: convert block id to the first visible global element index.
-        const bi = blocksRef.current.findIndex((b:any)=>b.id===entryNode.blockId);
+        const bi = blocksRef.current.findIndex((b:any)=>b.id===(entryNode as any).blockId);
         if (bi >= 0) {
           let gi = 0;
           for (let j = 0; j < bi; j++) gi += (blocksRef.current[j]?.elements?.length || 0);
@@ -619,8 +691,8 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     if (next.kind === 'room') {
       flowRef.current?.enterRoom(next.roomId);
       refreshFlow(true);
-    } else {
-      const bi = blocksRef.current.findIndex((b: any) => b.id === next.blockId);
+    } else if ((next as any).kind === 'block') {
+      const bi = blocksRef.current.findIndex((b: any) => b.id === (next as any).blockId);
       if (bi >= 0) {
         let gi = 0;
         for (let j = 0; j < bi; j++) gi += (blocksRef.current[j]?.elements?.length || 0);
@@ -833,19 +905,22 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   }
 
   // ─── Choice select handler ───
-  function handleChoiceSelect(option: { id: string; text: string; next_scene_id: string }) {
-    const choiceResolution = resolveChoiceCompatibility({
-      nextSceneId: option.next_scene_id,
-      inRoom: !!flowSnapshot?.currentRoomId,
-    });
-    // In rooms, treat choice targets as interaction entry points when possible.
-    if (choiceResolution.kind === 'compat_room_interaction') {
+  function handleChoiceSelect(option: { id: string; text: string; next_scene_id?: string }) {
+    if (flowSnapshot?.currentRoomId) {
+      // Room 内 choice：走现有 compat_room_interaction 路径
+      const choiceResolution = resolveChoiceCompatibility({
+        nextSceneId: option.next_scene_id || null,
+        inRoom: true,
+      });
+      if (choiceResolution.kind !== 'compat_room_interaction') {
+        advanceToElement(elemIdxRef.current + 1);
+        return;
+      }
       const targetBlockStartIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, choiceResolution.sceneId);
       const targetBlock = targetBlockStartIdx === null ? null : blocksRef.current[blockForElementRef.current[targetBlockStartIdx]];
       if (targetBlock) {
         const ok = flowRef.current?.startInteraction(targetBlock.id);
         if (ok) { roomElemIdxRef.current = 0; refreshFlow(true); return; }
-        // Fallback: encode the choice target into completionAction and complete the block.
         const curBlock = blocksRef.current.find(b => b.id === flowSnapshot.currentBlockId);
         if (curBlock) {
           (curBlock as any).completionAction = { type: 'choice_branch', targetBlockId: targetBlock.id };
@@ -855,17 +930,26 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       }
       return;
     }
-    // Compat: choice jump via next_scene_id (legacy data, single entry point).
-    // Do NOT add new next_scene_id consumption paths for non-room choices.
-    // When all scene data migrates to mainFlowNodes, delete this block.
-    if (choiceResolution.kind === 'compat_jump_to_scene') {
-      const globalIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, choiceResolution.sceneId);
+
+    // 非 Room choice：从 pendingChoiceRef 读 choice_branch 数据
+    const pending = pendingChoiceRef.current;
+    if (!pending) { advanceToElement(elemIdxRef.current + 1); return; }
+    pendingChoiceRef.current = null;
+
+    const branch = (pending.branches || []).find((b: any) => b.optionId === option.id);
+    if (!branch) { advanceToElement(elemIdxRef.current + 1); return; }
+
+    // targetNodeId → 找 mainFlowNode → 找 block → 跳转
+    const mainFlowNodes = scenePrompt?.mainFlowNodes || [];
+    const targetNode = mainFlowNodes.find((n: any) => n.id === branch.targetNodeId);
+    if (targetNode?.kind === 'block') {
+      const globalIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, targetNode.blockId);
       if (globalIdx !== null) {
-        jumpCountRef.current++;
         advanceToElement(globalIdx);
         return;
       }
     }
+
     advanceToElement(elemIdxRef.current + 1);
   }
 
@@ -912,45 +996,34 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
 
     if (dq.idx + 1 < dq.queue.length) {
       rt.advance();
-      // rt.advance() may trigger onDialogueEndCb and set pendingEndRef.
       if (pendingEndRef.current && !flowSnapshot?.currentRoomId) {
         pendingEndRef.current = false;
-        const curEl2 = elementsRef.current[elemIdxRef.current];
-        const nextIdx2 = getNextNonRoomIndexFromElement(blocksRef.current, curEl2, elemIdxRef.current + 1);
-        advanceToElement(nextIdx2);
+        const curElement = elementsRef.current[elemIdxRef.current];
+        const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
+        const resolvedIsBlockEnd = isLastElementOfBlock(
+          blockForElementRef.current,
+          elementsRef.current.length,
+          elemIdxRef.current,
+          curBlockIdx
+        );
+        if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
+          return;
+        }
       }
       return;
     }
 
     if (pendingEndRef.current && !flowSnapshot?.currentRoomId) {
       pendingEndRef.current = false;
-      const curEl = elementsRef.current[elemIdxRef.current];
-
+      const curElement = elementsRef.current[elemIdxRef.current];
       const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
-      const curBlock = curBlockIdx >= 0 ? blocksRef.current[curBlockIdx] : null;
       const resolvedIsBlockEnd = isLastElementOfBlock(
         blockForElementRef.current,
         elementsRef.current.length,
         elemIdxRef.current,
         curBlockIdx
       );
-      const resolvedExit = resolveNonRoomExit({ currentElement: curEl, block: curBlock, isBlockEnd: resolvedIsBlockEnd });
-
-      if (resolvedExit.kind === 'jump_to_scene') {
-        const resolvedNextIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, resolvedExit.sceneId);
-        if (resolvedNextIdx !== null) {
-          advanceToElement(resolvedNextIdx);
-          return;
-        }
-      }
-
-      if (resolvedExit.kind === 'finish_block') {
-        finishBlock(curBlockIdx);
-        return;
-      }
-
-      if (resolvedExit.kind === 'advance_linear') {
-        advanceToElement(getNextNonRoomIndexFromElement(blocksRef.current, curEl, elemIdxRef.current + 1));
+      if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
         return;
       }
 
@@ -960,12 +1033,19 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       return;
     }
     rt.advance();
-    // rt.advance() may trigger onDialogueEndCb and set pendingEndRef.
     if (pendingEndRef.current && !flowSnapshot?.currentRoomId) {
       pendingEndRef.current = false;
-      const curEl3 = elementsRef.current[elemIdxRef.current];
-      const nextIdx3 = getNextNonRoomIndexFromElement(blocksRef.current, curEl3, elemIdxRef.current + 1);
-      advanceToElement(nextIdx3);
+      const curElement = elementsRef.current[elemIdxRef.current];
+      const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
+      const resolvedIsBlockEnd = isLastElementOfBlock(
+        blockForElementRef.current,
+        elementsRef.current.length,
+        elemIdxRef.current,
+        curBlockIdx
+      );
+      if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
+        return;
+      }
     }
   }
 
@@ -1096,7 +1176,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
                     }}
                   />
                 ))}
-                {/* Choice dots 鈥?绮夌偣閫夐」 */}
+                {/* Choice dots: choice options */}
                 {currentElement?.type === 'choice' && (currentElement.choiceOptions || []).map((opt: any, ci: number) => {
                   const dp = (currentElement.choiceDotPositions || {})[opt.id] || { x: 30 + ci * 18, y: 80 };
                   return (
@@ -1118,7 +1198,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
                 })}
               </div>
             )}
-            {/* Room 瀵艰埅绠ご */}
+            {/* Room navigation arrows */}
             {flowSnapshot && flowSnapshot.phase === 'idle' && flowSnapshot.currentRoomId && (() => {
               const conns = (scenePrompt.connections || []).filter(c => c.roomId === flowSnapshot.currentRoomId);
               const pos = (scenePrompt.positions || []);
