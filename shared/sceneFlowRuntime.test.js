@@ -89,21 +89,45 @@ function makeRuntime() {
   return { rt, getCompleted: () => completed };
 }
 
+// ═══════════ Helpers ═══════════
+
+/** enterRoom 后自动播放入口 block → completeBlock 回到 idle */
+function enterRoomAndSettle(rt) {
+  rt.enterRoom('airport');
+  rt.completeBlock(); // 播完入口 block → idle
+}
+
+/** navigateRoom 后自动播放入口 block → completeBlock 回到 idle */
+function navigateAndSettle(rt, dir) {
+  const ok = rt.navigateRoom(dir);
+  if (ok) rt.completeBlock(); // 播完目标 position 入口 block → idle
+  return ok;
+}
+
 // ═══════════ Tests ═══════════
 
-test('enterRoom → idle，入口 Position 默认 Variant', () => {
+test('enterRoom 后自动播放入口 block（phase=interaction）', () => {
   const { rt } = makeRuntime();
   rt.enterRoom('airport');
   const s = rt.getState();
+  assert.strictEqual(s.phase, 'interaction');
+  assert.strictEqual(s.currentPositionId, 'belt');
+  assert.strictEqual(s.currentBlockId, 'belt_start');
+  assert.strictEqual(s.roomVariables.talkedToLady, false);
+});
+
+test('入口 block 播完后回到 idle', () => {
+  const { rt } = makeRuntime();
+  enterRoomAndSettle(rt);
+  const s = rt.getState();
   assert.strictEqual(s.phase, 'idle');
   assert.strictEqual(s.currentPositionId, 'belt');
-  assert.strictEqual(s.currentBlockId, 'belt_start'); // 默认 variant
-  assert.strictEqual(s.roomVariables.talkedToLady, false);
+  assert.strictEqual(s.currentBlockId, 'belt_start');
 });
 
 test('interaction 中不能导航', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
+  enterRoomAndSettle(rt);
   rt.startInteraction('lady_talk');
   assert.strictEqual(rt.getState().phase, 'interaction');
   assert.strictEqual(rt.navigateRoom('right'), false);
@@ -111,69 +135,63 @@ test('interaction 中不能导航', () => {
 
 test('idle 可以导航到邻接 Position', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
-  assert.strictEqual(rt.navigateRoom('right'), true);
+  enterRoomAndSettle(rt);
+  assert.strictEqual(navigateAndSettle(rt, 'right'), true);
   assert.strictEqual(rt.getState().currentPositionId, 'desk');
-  assert.strictEqual(rt.getState().currentBlockId, 'desk_empty'); // 无人
+  assert.strictEqual(rt.getState().currentBlockId, 'desk_empty');
 });
 
 test('谈话后 return_position 刷新 Variant', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
-  // 在行李转盘与 Lady 对话
+  enterRoomAndSettle(rt);
   assert.strictEqual(rt.getState().currentPositionId, 'belt');
   rt.startInteraction('lady_talk');
   assert.strictEqual(rt.getState().phase, 'interaction');
   rt.applyRoomVariablePatch({ talkedToLady: true });
-  // 完成谈话 → return_position，刷新 Variant
-  rt.completeBlock();
+  rt.completeBlock(); // return_position → 重选 Variant → 自动播放入口 block
+  rt.completeBlock(); // 播完入口 block → idle
   const s = rt.getState();
   assert.strictEqual(s.phase, 'idle');
-  // 仍在行李转盘，但 Variant 已切换到"已交流"
   assert.strictEqual(s.currentPositionId, 'belt');
   assert.strictEqual(s.currentBlockId, 'belt_done');
 });
 
 test('拿到行李后问讯处显示已处理', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
+  enterRoomAndSettle(rt);
   rt.applyRoomVariablePatch({ talkedToLady: true });
   rt.applyRoomVariablePatch({ hasLuggage: true });
-  rt.navigateRoom('right'); // belt → desk
-  assert.strictEqual(rt.getState().currentBlockId, 'desk_done'); // 已处理
+  navigateAndSettle(rt, 'right'); // belt → desk
+  assert.strictEqual(rt.getState().currentBlockId, 'desk_done');
 });
 
 test('leave_room 触发 onRoomCompleted + 跳转主流程后继', () => {
   const { rt, getCompleted } = makeRuntime();
-  rt.enterRoom('airport');
+  enterRoomAndSettle(rt);
   rt.applyRoomVariablePatch({ hasLuggage: true });
-  rt.navigateRoom('right'); // belt → desk
-  rt.navigateRoom('right'); // desk → hall
-  // hasLuggage=true → 导游出现 variant
+  navigateAndSettle(rt, 'right'); // belt → desk
+  navigateAndSettle(rt, 'right'); // desk → hall
   assert.strictEqual(rt.getState().currentBlockId, 'hall_guide');
   rt.startInteraction('guide_talk');
   rt.completeBlock(); // leave_room
   assert.deepStrictEqual(getCompleted(), { type: 'room_completed', roomId: 'airport' });
-  // 清理后回到主流程
   assert.strictEqual(rt.getState().currentRoomId, null);
   assert.strictEqual(rt.getState().currentBlockId, 'after_airport');
 });
 
 test('没有解锁条件的 Position 可以直接进入', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
-  assert.strictEqual(rt.navigateRoom('right'), true);
+  enterRoomAndSettle(rt);
+  assert.strictEqual(navigateAndSettle(rt, 'right'), true);
 });
 
 // ═══════════ Integration: Dialogue → Room boundary ═══════════
 
 test('patch 不立刻切换 Variant — 等 completeBlock return_position', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
-  rt.navigateRoom('right'); // belt → desk（默认无人）
+  enterRoomAndSettle(rt);
+  navigateAndSettle(rt, 'right'); // belt → desk（默认无人）
 
-  // 先在行李转盘聊 Lady，使得 talkedToLady=true
-  // (简化：直接 patch 模拟)
   rt.applyRoomVariablePatch({ talkedToLady: true });
   // 变量变了但 Variant 不变 — 还没 return_position
   assert.strictEqual(rt.getState().currentBlockId, 'desk_empty');
@@ -186,12 +204,12 @@ test('patch 不立刻切换 Variant — 等 completeBlock return_position', () =
 
   // AI action 修改变量
   rt.applyRoomVariablePatch({ hasLuggage: true });
-  // patch 后 phase 仍是 interaction，Block 仍是工作人员对话
   assert.strictEqual(rt.getState().phase, 'interaction');
   assert.strictEqual(rt.getState().currentBlockId, 'staff_talk');
 
   // 对话结束 → completeBlock: return_position → 重新选 Variant → 已处理完毕
-  rt.completeBlock();
+  rt.completeBlock(); // return_position → 自动播放入口 block
+  rt.completeBlock(); // 播完入口 block → idle
   assert.strictEqual(rt.getState().phase, 'idle');
   assert.strictEqual(rt.getState().currentBlockId, 'desk_done');
 });
@@ -229,22 +247,20 @@ test('Room 外 action → eventVariables 更新，不调 applyRoomVariablePatch'
 
 test('对话结束时机：action 后仍是 interaction，completeBlock 后才变 idle', () => {
   const { rt } = makeRuntime();
-  rt.enterRoom('airport');
-  rt.navigateRoom('right'); // belt → desk empty
+  enterRoomAndSettle(rt);
+  navigateAndSettle(rt, 'right'); // belt → desk empty
   rt.applyRoomVariablePatch({ talkedToLady: true });
 
-  // 开始工作人员对话
   rt.startInteraction('staff_talk');
   assert.strictEqual(rt.getState().phase, 'interaction');
   assert.strictEqual(rt.getState().currentBlockId, 'staff_talk');
 
-  // AI action 触发 — 变量变了，但 phase 不变
   rt.applyRoomVariablePatch({ hasLuggage: true });
   assert.strictEqual(rt.getState().phase, 'interaction');
   assert.strictEqual(rt.getState().currentBlockId, 'staff_talk');
 
-  // 对话 DONE → completeBlock → return_position → 重选 Variant → idle
-  rt.completeBlock();
+  rt.completeBlock(); // return_position → 自动播放入口 block
+  rt.completeBlock(); // 播完入口 block → idle
   assert.strictEqual(rt.getState().phase, 'idle');
   assert.strictEqual(rt.getState().currentBlockId, 'desk_done');
 });

@@ -30,7 +30,7 @@ export const EmbeddedRoomMap: React.FC<{
   return (
     <div style={{flex:1,display:'flex',flexDirection:'column',minHeight:0}}>
       {connectingFrom && (()=>{const fromPos=roomPositions.find((p:any)=>p.id===connectingFrom.posId);return(
-        <div style={{padding:'4px 10px',background:'#F0FDF4',borderBottom:'2px solid #22C55E',fontSize:10,color:'#166534',display:'flex',alignItems:'center',gap:6}}>
+        <div style={{padding:'4px 10px',background:'var(--clr-room-bg)',borderBottom:'2px solid var(--clr-room)',fontSize:10,color:'var(--clr-room-deep)',display:'flex',alignItems:'center',gap:6}}>
           <span style={{fontWeight:700}}>🔗 连线中：从</span>
           <span style={{fontWeight:700}}>{fromPos?.name||'?'}</span>
           <span style={{fontSize:14,color:'#22C55E'}}>{dirPorts.find(d=>d.dir===connectingFrom.dir)?.label}</span>
@@ -52,12 +52,12 @@ export const EmbeddedRoomMap: React.FC<{
           const connectingLine = connectingFrom;
           return <div key={p.id} onMouseDown={e=>{e.stopPropagation();setDraggingNode(p.id);}}
             onClick={()=>onSelectPosition(p.id)}
-            style={{position:'absolute',left:`${x}%`,top:`${y}%`,transform:'translate(-50%,-50%)',width:100,height:60,background:isSelected?'#ECFDF5':'#fff',border:isSelected?'2px solid #86EFAC':'1px solid #d0d0d0',borderRadius:10,cursor:'grab',userSelect:'none',fontSize:10,fontWeight:600,color:'#166534',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',zIndex:draggingNode===p.id?10:1,boxShadow:isSelected?'0 0 0 3px rgba(134,239,172,.3)':'0 1px 3px rgba(0,0,0,.08)'}}>
+            style={{position:'absolute',left:`${x}%`,top:`${y}%`,transform:'translate(-50%,-50%)',width:100,height:60,background:isSelected?'#ECFDF5':'#fff',border:isSelected?'2px solid var(--clr-room-border)':'1px solid #d0d0d0',borderRadius:10,cursor:'grab',userSelect:'none',fontSize:10,fontWeight:600,color:'var(--clr-room-deep)',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',zIndex:draggingNode===p.id?10:1,boxShadow:isSelected?'0 0 0 3px rgba(134,239,172,.3)':'0 1px 3px rgba(0,0,0,.08)'}}>
             <div>{p.name}</div>
             {varCount>0&&<div style={{fontSize:7,color:'#999'}}>{varCount} 个状态</div>}
             {onEnterStates && (
               <div onClick={(e)=>{e.stopPropagation();onEnterStates(p.id);}}
-                style={{fontSize:7,color:'#7C3AED',cursor:'pointer',marginTop:2,background:'#F8F6FF',padding:'1px 6px',borderRadius:99}}>查看状态</div>
+                style={{fontSize:7,color:'var(--clr-pos)',cursor:'pointer',marginTop:2,background:'var(--clr-pos-bg)',padding:'1px 6px',borderRadius:99}}>查看状态</div>
             )}
             {dirPorts.map(({dir,cx,cy,label})=>{
               const hasOut=roomConnections.some((c:any)=>c.fromPositionId===p.id&&(c.fromDirection||c.fromDirection)===dir);

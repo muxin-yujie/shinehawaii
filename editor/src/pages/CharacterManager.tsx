@@ -287,9 +287,9 @@ export const CharacterManager = React.memo<Props>(({ characters, onChange, locat
               </div>
               <div style={{ display: 'flex', gap: 4, padding: '0 14px 10px' }}>
                 {ch.background && (
-                  <span style={{ fontSize: 9, background: '#FFF0F5', color: '#E91E8A', padding: '1px 6px', borderRadius: 99, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.background.slice(0, 30)}{ch.background.length > 30 ? '…' : ''}</span>
+                  <span style={{ fontSize: 9, background: 'var(--clr-scene-bg)', color: '#E91E8A', padding: '1px 6px', borderRadius: 99, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.background.slice(0, 30)}{ch.background.length > 30 ? '…' : ''}</span>
                 )}
-                {ch.infoLayers.length > 0 && <span style={{ fontSize: 9, background: '#EDE9FE', color: '#7C3AED', padding: '1px 6px', borderRadius: 99 }}>{ch.infoLayers.length} 层信息</span>}
+                {ch.infoLayers.length > 0 && <span style={{ fontSize: 9, background: 'var(--clr-pos-bg)', color: 'var(--clr-pos)', padding: '1px 6px', borderRadius: 99 }}>{ch.infoLayers.length} 层信息</span>}
               </div>
             </div>
           ))}

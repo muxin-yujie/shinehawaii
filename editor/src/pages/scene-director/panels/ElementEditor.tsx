@@ -33,6 +33,30 @@ export const ElementEditor: React.FC<{
   const bgAssets = assets.filter(a => a.type === 'background' && a.url);
   const charAssets = assets.filter(a => a.type === 'character' && a.url);
   const roomVariables = (selectedScene?.rooms || []).flatMap((room: any) => room.variableDefinitions || []);
+  const activeVariant = activeBlock?.positionVariantId
+    ? (selectedScene?.variants || []).find((variant: any) => variant.id === activeBlock.positionVariantId)
+    : null;
+  const activePosition = activeVariant
+    ? (selectedScene?.positions || []).find((position: any) => position.id === activeVariant.positionId)
+    : null;
+  const activeRoomId = activePosition?.roomId || null;
+  const choiceBlockTargets = activeBlock?.positionVariantId
+    ? sceneBlocks
+        .filter((block) => {
+          if (block.id === activeBlock.id || !block.positionVariantId) return false;
+          const variant = (selectedScene?.variants || []).find((item: any) => item.id === block.positionVariantId);
+          const position = variant
+            ? (selectedScene?.positions || []).find((item: any) => item.id === variant.positionId)
+            : null;
+          return position?.roomId === activeRoomId;
+        })
+        .map((block) => ({ value: `block:${block.id}`, label: block.scene_name || block.scene_id || block.id }))
+    : sceneBlocks
+        .filter((block) => !block.positionVariantId && block.id !== activeBlock?.id)
+        .map((block) => ({ value: `block:${block.id}`, label: block.scene_name || block.scene_id || block.id }));
+  const choiceRoomTargets = activeBlock?.positionVariantId
+    ? []
+    : (selectedScene?.rooms || []).map((room: any) => ({ value: `room:${room.id}`, label: room.name || room.id }));
   const el = editingElem;
   const et = ELEMENT_TYPES.find(t => t.type === el.type);
             return (
@@ -326,13 +350,28 @@ export const ElementEditor: React.FC<{
                       <button onClick={() => updateElement({...el, choiceOptions: [...(el.choiceOptions||[]), {id:idGen('ch'),text:''}] })}
                         style={{ border:0,background:'none',fontSize:14,color:'#FF69B4',cursor:'pointer' }}>+</button>
                     </div>
-                    <div style={{ fontSize:8,color:'#999',marginBottom:6,lineHeight:1.4 }}>
-                      选项跳转目标改由主流程（MainFlowNodes）管理，不再在元素层级编辑。
-                    </div>
                     {(el.choiceOptions||[]).map((ch, idx) => (
                       <div key={ch.id} style={{ padding:6,marginBottom:4,border:'1px solid #eee',borderRadius:6,background:'#fafafa' }}>
                         <input value={ch.text} onChange={e => { const cs=[...(el.choiceOptions||[])]; cs[idx]={...ch,text:e.target.value}; updateElement({...el,choiceOptions:cs}); }}
                           placeholder="选项文本" style={{ width:'100%',padding:3,fontSize:10,border:'1px solid #e0e0e0',borderRadius:4 }} />
+                        <select
+                          value={ch.target ? `${ch.target.kind}:${ch.target.kind==='block'?ch.target.blockId:ch.target.roomId}` : ''}
+                          onChange={e => {
+                            const cs=[...(el.choiceOptions||[])]; const v=e.target.value;
+                            if (!v) { cs[idx]={...ch,target:undefined}; }
+                            else if (v.startsWith('block:')) { cs[idx]={...ch,target:{kind:'block',blockId:v.slice(6)}}; }
+                            else if (v.startsWith('room:')) { cs[idx]={...ch,target:{kind:'room',roomId:v.slice(5)}}; }
+                            updateElement({...el,choiceOptions:cs});
+                          }}
+                          style={{ width:'100%',padding:2,fontSize:9,border:'1px solid #e0e0e0',borderRadius:4,marginTop:2 }}>
+                          <option value="">(未连接)</option>
+                          {choiceBlockTargets.length>0 && <optgroup label="Block">
+                            {choiceBlockTargets.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
+                          </optgroup>}
+                          {choiceRoomTargets.length>0 && <optgroup label="Room">
+                            {choiceRoomTargets.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                          </optgroup>}
+                        </select>
                         <button onClick={() => updateElement({...el, choiceOptions: (el.choiceOptions||[]).filter((_,i)=>i!==idx) })}
                           style={{ border:0,background:'none',fontSize:9,color:'#E53935',cursor:'pointer',marginTop:2 }}>× 删除</button>
                       </div>

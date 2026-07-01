@@ -211,7 +211,7 @@ export const AssetLibrary = React.memo<Props>(({ assets, onChange }) => {
             </div>
             <div className="fg"><label>描述</label><textarea value={selected.description} onChange={e => update({ ...selected, description: e.target.value })} /></div>
             {selected.url ? (
-              <div style={{ marginTop: 8, padding: 8, background: '#FFF0F5', borderRadius: 8, textAlign: 'center' }}>
+              <div style={{ marginTop: 8, padding: 8, background: 'var(--clr-scene-bg)', borderRadius: 8, textAlign: 'center' }}>
                 <img src={selected.url} alt={selected.name}
                   style={{ maxWidth: '100%', maxHeight: 160, borderRadius: 6, objectFit: 'contain', cursor: 'pointer' }}
                   onClick={() => setPreviewImage(selected.url)}

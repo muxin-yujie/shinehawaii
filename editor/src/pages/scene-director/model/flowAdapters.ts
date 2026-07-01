@@ -28,20 +28,22 @@ export function toMainFlowNodes(
   activeSceneId: string | null,
 ): FlowNodeView[] {
   const sceneBlocks = scene?.sceneBlocks || [];
+  const rooms = scene?.rooms || [];
   const raw = scene?.mainFlowNodes || [];
   if (raw.length === 0) return [];
 
-  // 建立 nodeId / blockId / scene_id → node 的映射
   const nodeById = new Map<string, typeof raw[0]>();
   for (const n of raw) nodeById.set(n.id, n);
 
-  // blockId / scene_id → flowNodeId
   const blockIdToFlowId = new Map<string, string>();
+  const roomIdToFlowId = new Map<string, string>();
   for (const n of raw) {
     if (n.kind === 'block') {
       blockIdToFlowId.set(n.blockId, n.id);
       const sb = sceneBlocks.find((b: any) => b.id === n.blockId);
       if (sb?.scene_id) blockIdToFlowId.set(sb.scene_id, n.id);
+    } else if (n.kind === 'room') {
+      roomIdToFlowId.set(n.roomId, n.id);
     }
   }
 
@@ -49,84 +51,51 @@ export function toMainFlowNodes(
     const edges: any[] = [];
     const issues: string[] = [];
 
-    if (n.kind === 'block') {
-      // 默认线性出口
-      if (n.nextNodeId) {
-        if (n.nextNodeId === n.id) issues.push('nextNodeId 指向自己');
-        else if (!nodeById.has(n.nextNodeId)) issues.push(`nextNodeId 目标 ${n.nextNodeId} 不存在`);
-        else edges.push({ id: `next:${n.id}`, type: 'next', targetId: n.nextNodeId });
+    const block = n.kind === 'block' ? sceneBlocks.find((b: any) => b.id === n.blockId) : null;
+    const room = n.kind === 'room' ? rooms.find((r: any) => r.id === n.roomId) : null;
+    let hasChoice = false;
+
+    if (block) {
+      for (const el of (block.elements || [])) {
+        if (el.type !== 'choice') continue;
+        for (const opt of (el.choiceOptions || [])) {
+          if (!opt.target) continue;
+          let targetId: string | undefined;
+          if (opt.target.kind === 'block') targetId = blockIdToFlowId.get(opt.target.blockId);
+          if (opt.target.kind === 'room') targetId = roomIdToFlowId.get(opt.target.roomId);
+          if (!targetId) {
+            issues.push(`选项 "${opt.text || opt.id}" 目标不存在`);
+            continue;
+          }
+          if (targetId === n.id) {
+            issues.push(`选项 "${opt.text || opt.id}" 指向自己`);
+            continue;
+          }
+          edges.push({
+            id: `choice:${n.id}:${opt.id}`,
+            type: 'choice',
+            targetId,
+            label: opt.text || '选项',
+            optionId: opt.id,
+          });
+          hasChoice = true;
+        }
       }
     }
 
-    if (n.kind === 'choice_branch') {
-      const block = sceneBlocks.find((b: any) => b.id === n.sourceBlockId);
-      const el = block?.elements?.find((e: any) => e.id === n.sourceElementId);
-      const optionMap = new Map<string, string>();
-      if (el?.choiceOptions) {
-        for (const opt of el.choiceOptions) optionMap.set(opt.id, opt.text || '?');
-      }
-      for (const br of (n.branches || [])) {
-        if (!br.targetNodeId) continue;
-        if (br.targetNodeId === n.id) { issues.push(`选项目标指向自己`); continue; }
-        if (!nodeById.has(br.targetNodeId)) { issues.push(`选项「${optionMap.get(br.optionId) || br.optionId}」目标节点 ${br.targetNodeId} 不存在`); continue; }
-        edges.push({
-          id: `choice:${br.id}`,
-          type: 'choice',
-          targetId: br.targetNodeId,
-          label: optionMap.get(br.optionId) || br.optionId,
-          optionId: br.optionId,
-        });
-      }
-      if (n.nextNodeId) {
-        if (!nodeById.has(n.nextNodeId)) issues.push(`nextNodeId 目标 ${n.nextNodeId} 不存在`);
-        else edges.push({ id: `next:${n.id}`, type: 'next', targetId: n.nextNodeId });
-      }
+    if (!hasChoice && (n.kind === 'block' || n.kind === 'room') && n.nextNodeId) {
+      if (n.nextNodeId === n.id) issues.push('nextNodeId 指向自己');
+      else if (!nodeById.has(n.nextNodeId)) issues.push(`nextNodeId 目标 ${n.nextNodeId} 不存在`);
+      else edges.push({ id: `next:${n.id}`, type: 'next', targetId: n.nextNodeId });
     }
-
-    if (n.kind === 'random_branch') {
-      const total = (n.branches || []).reduce((s: number, br: any) => s + br.weight, 0);
-      for (const br of (n.branches || [])) {
-        if (!br.targetNodeId) continue;
-        if (br.targetNodeId === n.id) { issues.push('随机分支目标指向自己'); continue; }
-        if (!nodeById.has(br.targetNodeId)) { issues.push(`随机分支目标节点 ${br.targetNodeId} 不存在`); continue; }
-        edges.push({
-          id: `random:${br.id}`,
-          type: 'random',
-          targetId: br.targetNodeId,
-          weight: br.weight,
-          percentage: total > 0 ? Math.round(br.weight / total * 100) : 0,
-          branchId: br.id,
-        });
-      }
-      if (n.nextNodeId) {
-        if (!nodeById.has(n.nextNodeId)) issues.push(`nextNodeId 目标 ${n.nextNodeId} 不存在`);
-        else edges.push({ id: `next:${n.id}`, type: 'next', targetId: n.nextNodeId });
-      }
-    }
-
-    if (n.kind === 'room') {
-      if (n.nextNodeId) {
-        if (n.nextNodeId === n.id) issues.push('nextNodeId 指向自己');
-        else if (!nodeById.has(n.nextNodeId)) issues.push(`nextNodeId 目标 ${n.nextNodeId} 不存在`);
-        else edges.push({ id: `next:${n.id}`, type: 'next', targetId: n.nextNodeId });
-      }
-    }
-
-    const block = ['block', 'choice_branch'].includes(n.kind) ? sceneBlocks.find((b: any) => b.id === n.blockId || b.id === n.sourceBlockId) : null;
-    const room = n.kind === 'room' ? (scene?.rooms || []).find((r: any) => r.id === n.roomId) : null;
 
     return {
       id: n.id,
-      kind: n.kind === 'room' ? 'room' as const : n.kind === 'choice_branch' ? 'choice_branch' as const : n.kind === 'random_branch' ? 'random_branch' as const : 'block' as const,
+      kind: n.kind === 'room' ? 'room' as const : 'block' as const,
       label: n.kind === 'room' ? (room?.name || n.roomId || '?')
-        : n.kind === 'choice_branch' ? '🔀 分叉'
-        : n.kind === 'random_branch' ? '🎲 随机'
         : (block?.scene_name || block?.scene_id || n.blockId || '?'),
-      subLabel: n.kind === 'room' && room ? `${(scene?.positions || []).filter((p: any) => p.roomId === room.id).length || 0}地点`
-        : n.kind === 'choice_branch' ? `${(n.branches || []).length}个选项`
-        : n.kind === 'random_branch' ? `${(n.branches || []).length}个分支`
-        : undefined,
-      icon: n.kind === 'room' ? '🏠' : n.kind === 'choice_branch' ? '🔀' : n.kind === 'random_branch' ? '🎲' : '🎬',
+      subLabel: n.kind === 'room' && room ? `${(scene?.positions || []).filter((p: any) => p.roomId === room.id).length || 0}地点` : undefined,
+      icon: n.kind === 'room' ? '🏠' : '🎬',
       isEntry: raw[0]?.id === n.id,
       isActive: n.kind === 'room' ? (selectedRoomId === n.roomId) : (activeSceneId === n.blockId),
       edges,
@@ -149,15 +118,39 @@ export function toContentFlowNodes(
     const issues: string[] = [];
     let hasChoice = false, hasRandom = false;
 
-    // completionAction（Room 正式机制）
+    for (const el of (b.elements || [])) {
+      if (el.type !== 'choice') continue;
+      for (const opt of (el.choiceOptions || [])) {
+        if (!opt.target || opt.target.kind !== 'block') continue;
+        const tid = targetIdMap.get(opt.target.blockId);
+        if (!tid) {
+          issues.push(`选项 "${opt.text || opt.id}" 目标不存在`);
+          continue;
+        }
+        if (tid === b.id) {
+          issues.push(`选项 "${opt.text || opt.id}" 指向自己`);
+          continue;
+        }
+        edges.push({
+          id: `choice:${b.id}:${opt.id}`,
+          type: 'choice',
+          targetId: tid,
+          label: opt.text || '选项',
+          optionId: opt.id,
+        });
+        hasChoice = true;
+      }
+    }
+
     const ca = b.completionAction as any;
-    if (ca?.targetBlockId) {
+    if (!hasChoice && ca?.targetBlockId) {
       const tid = targetIdMap.get(ca.targetBlockId);
       if (!tid) issues.push(`${ca.type || 'next_block'} 目标不存在`);
       else if (tid === b.id) issues.push(`${ca.type || 'next_block'} 指向自己`);
-      else if (ca.type === 'choice_branch') { edges.push({ id: `choice:${b.id}`, type: 'choice', targetId: tid, label: '选项出口' }); hasChoice = true; }
-      else if (ca.type === 'random_branch') { edges.push({ id: `random:${b.id}`, type: 'random', targetId: tid, weight: 1 }); hasRandom = true; }
-      else edges.push({ id: `next:${b.id}`, type: 'next', targetId: tid });
+      else if (ca.type === 'random_branch') {
+        edges.push({ id: `random:${b.id}`, type: 'random', targetId: tid, weight: 1, branchId: `random:${b.id}` });
+        hasRandom = true;
+      } else edges.push({ id: `next:${b.id}`, type: 'next', targetId: tid });
     }
 
     if (b.completionAction?.type === 'next_block' && edges.length > 1) issues.push('同时存在 next_block 和分支');

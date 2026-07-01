@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 // ═══════════ FlowNodeView Model ═══════════
 
@@ -11,7 +11,7 @@ export type FlowEdgeView =
 /** 一个流程节点的 ViewModel */
 export type FlowNodeView = {
   id: string;
-  kind: 'block' | 'room' | 'choice_branch' | 'random_branch' | 'terminal';
+  kind: 'block' | 'room';
   label: string;
   subLabel?: string;
   icon?: string;
@@ -105,10 +105,11 @@ type FlowEditorProps = {
 /** 基于 FlowNodeView 的流程编辑器，Phase 2 分支布局的基座 */
 export function FlowEditor({ nodes, activeId, onSelectNode, onInsertOnEdge, onDeleteNode, renderCard, renderEmpty, insertKinds, renderInsertLabel }: FlowEditorProps) {
   if (nodes.length === 0 && renderEmpty) return <>{renderEmpty()}</>;
+  const [openInsertEdgeId, setOpenInsertEdgeId] = useState<string | null>(null);
 
   const defaultCard = (node: FlowNodeView) => (
     <div style={{ width: node.kind==='room'?150:120, flexShrink:0, padding:'8px 6px', borderRadius:8, cursor:'pointer',
-      border: node.isActive?'2px solid #FF69B4':node.kind==='room'?'1px solid #BBF7D0':'1px solid #e8e8e8',
+      border: node.isActive?'2px solid var(--clr-scene)':node.kind==='room'?'1px solid var(--clr-room-border)':'1px solid #e8e8e8',
       background: node.isActive?'#FFF0F5':node.kind==='room'?'#F0FDF4':'#fff' }}>
       {node.icon && <div style={{textAlign:'center',fontSize:18}}>{node.icon}</div>}
       <div style={{fontSize:10,fontWeight:700,color:node.kind==='room'?'#166534':'#333',textAlign:'center'}}>{node.label}</div>
@@ -148,29 +149,63 @@ export function FlowEditor({ nodes, activeId, onSelectNode, onInsertOnEdge, onDe
           const ty = e.toRow * ROW_H + ROW_H/2 + 20;
           const midX = (fx + tx) / 2;
           const midY = (fy + ty) / 2;
+          const isOpen = openInsertEdgeId === e.edgeId;
+          const primaryKind = insertKinds[0];
           return (
             <div key={`ins-${e.edgeId}`} style={{
               position: 'absolute', left: midX, top: midY,
-              transform: 'translate(-50%, -50%)', zIndex: 3,
-              display: 'flex', gap: 2,
+              transform: 'translate(-50%, -50%)', zIndex: 4,
             }}>
-              {insertKinds.map(kind => (
-                <button key={kind}
-                  onClick={(ev) => { ev.stopPropagation(); onInsertOnEdge(e.edgeId, kind, e.sourceId, e.targetId); }}
-                  title={renderInsertLabel ? renderInsertLabel(kind) : `+${kind}`}
-                  style={{
-                    width: 20, height: 20, borderRadius: '50%',
-                    border: kind === 'room' ? '1.5px solid #86EFAC' : '1.5px solid #FF69B4',
-                    background: kind === 'room' ? '#F0FDF4' : '#FFF0F5',
-                    color: kind === 'room' ? '#166534' : '#BE185D',
-                    fontSize: 10, fontWeight: 700, cursor: 'pointer',
-                    lineHeight: '18px', padding: 0,
-                    opacity: 0.75,
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-                  onMouseLeave={e => (e.currentTarget.style.opacity = '0.75')}
-                >+</button>
-              ))}
+              <button
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  if (insertKinds.length === 1) {
+                    onInsertOnEdge(e.edgeId, primaryKind, e.sourceId, e.targetId);
+                    return;
+                  }
+                  setOpenInsertEdgeId(isOpen ? null : e.edgeId);
+                }}
+                title={renderInsertLabel ? renderInsertLabel(primaryKind) : `+${primaryKind}`}
+                style={{
+                  width: 20, height: 20, borderRadius: '50%',
+                  border: primaryKind === 'room' ? '1.5px solid #86EFAC' : '1.5px solid #FF69B4',
+                  background: primaryKind === 'room' ? '#F0FDF4' : '#FFF0F5',
+                  color: primaryKind === 'room' ? '#166534' : '#BE185D',
+                  fontSize: 10, fontWeight: 700, cursor: 'pointer',
+                  lineHeight: '18px', padding: 0,
+                  opacity: 0.85,
+                }}
+              >+</button>
+              {isOpen && insertKinds.length > 1 && (
+                <div style={{
+                  position: 'absolute',
+                  left: 24,
+                  top: -2,
+                  display: 'flex',
+                  gap: 4,
+                  padding: '4px 6px',
+                  borderRadius: 999,
+                  background: '#fff',
+                  border: '1px solid #F3D4E8',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+                  whiteSpace: 'nowrap',
+                }}>
+                  {insertKinds.map(kind => (
+                    <button key={kind}
+                      onClick={(ev) => { ev.stopPropagation(); onInsertOnEdge(e.edgeId, kind, e.sourceId, e.targetId); setOpenInsertEdgeId(null); }}
+                      title={renderInsertLabel ? renderInsertLabel(kind) : `+${kind}`}
+                      style={{
+                        width: 20, height: 20, borderRadius: '50%',
+                        border: kind === 'room' ? '1.5px solid #86EFAC' : '1.5px solid #FF69B4',
+                        background: kind === 'room' ? '#F0FDF4' : '#FFF0F5',
+                        color: kind === 'room' ? '#166534' : '#BE185D',
+                        fontSize: 10, fontWeight: 700, cursor: 'pointer',
+                        lineHeight: '18px', padding: 0,
+                      }}
+                    >+</button>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}
@@ -190,7 +225,7 @@ export function FlowEditor({ nodes, activeId, onSelectNode, onInsertOnEdge, onDe
                 {onDeleteNode && (
                   <button onClick={(e) => { e.stopPropagation(); onDeleteNode(node.id); }}
                     title="删除" style={{ position:'absolute', top:-8, right:-8, width:18, height:18,
-                      borderRadius:'50%', border:'1px solid #FECACA', background:'#FFF5F5', color:'#E53E3E',
+                      borderRadius:'50%', border:'1px solid var(--clr-danger-border)', background:'var(--clr-danger-bg)', color:'var(--clr-danger)',
                       fontSize:10, fontWeight:700, cursor:'pointer', lineHeight:'16px', padding:0,
                       display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
                 )}
@@ -207,7 +242,7 @@ export function FlowEditor({ nodes, activeId, onSelectNode, onInsertOnEdge, onDe
               )}
               {/* issues */}
               {node.issues && node.issues.length > 0 && (
-                <div style={{ position: 'absolute', top: -14, left: 4, fontSize: 7, color: '#E53E3E', background: '#FFF5F5', padding: '0 4px', borderRadius: 3, whiteSpace: 'nowrap' }}>
+                <div style={{ position: 'absolute', top: -14, left: 4, fontSize: 7, color: 'var(--clr-danger)', background: 'var(--clr-danger-bg)', padding: '0 4px', borderRadius: 3, whiteSpace: 'nowrap' }}>
                   {node.issues[0]}
                 </div>
               )}

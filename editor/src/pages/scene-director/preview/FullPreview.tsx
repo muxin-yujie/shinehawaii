@@ -404,30 +404,25 @@ export const FullPreview: React.FC<{
                       const dp = (el.choiceDotPositions||{})[ch.id] || {x:30+ci*18, y:80};
                       return <div key={ch.id} title={ch.text} className="v18-choice-dot"
                         onClick={e => {e.stopPropagation();
-                          if (!ch.next_scene_id) return;
-                          // Room 模式：粉点走 startInteraction
+                          const t = (ch as any).target;
+                          if (!t) return;
+                          // Room 模式：只允许 block target
                           if (isInRoom) {
-                            const targetBlock = sceneBlocks.find(b => b.scene_id === ch.next_scene_id || b.id === ch.next_scene_id);
-                            if (targetBlock) {
-                              const started = dl.flowRef.current?.startInteraction(targetBlock.id);
-                              if (started) {
-                                setPreviewElemIdx(0); setAiNarration(null); dl.reset();
-                              } else {
-                                const currentBlock = sceneBlocks.find(b => b.id === dl.flowSnap?.currentBlockId);
-                                if (currentBlock) {
-                                  (currentBlock as any).completionAction = { type: 'choice_branch', targetBlockId: targetBlock.id };
-                                  dl.flowRef.current?.completeBlock();
-                                  setPreviewElemIdx(0); setAiNarration(null); dl.reset();
-                                } else {
-                                  console.warn('[EditorPreview] startInteraction failed');
-                                }
-                              }
-                            }
+                            if (t.kind !== 'block') return;
+                            const ok = dl.flowRef.current?.jumpToBlock(t.blockId);
+                            if (!ok) return;
+                            setPreviewElemIdx(0); setAiNarration(null); dl.reset();
                             return;
                           }
-                          // 旧逻辑
-                          const idx = sceneBlocks.findIndex(b => b.scene_id === ch.next_scene_id);
-                          if (idx >= 0) { setPreviewBlockIdx(idx); setPreviewElemIdx(0); setAiNarration(null); dl.reset(); }
+                          // 非 Room：room target → enterRoom；block target → 跳转 block
+                          if (t.kind === 'room') {
+                            const ok = dl.flowRef.current?.enterRoom(t.roomId);
+                            if (!ok) return;
+                            setPreviewElemIdx(0); setAiNarration(null); dl.reset();
+                          } else {
+                            const idx = sceneBlocks.findIndex(b => b.id === t.blockId);
+                            if (idx >= 0) { setPreviewBlockIdx(idx); setPreviewElemIdx(0); setAiNarration(null); dl.reset(); }
+                          }
                         }}
                         style={{left:`${dp.x}%`,top:`${dp.y}%`,transform:'translate(-50%,-50%)',pointerEvents:'auto'}} />;
                     })

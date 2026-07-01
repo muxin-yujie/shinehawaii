@@ -13,6 +13,7 @@ export function createSceneFlowRuntime(config: {
   enterPosition(positionId: string): boolean;
   startInteraction(blockId: string): boolean;
   navigateRoom(direction: string): boolean;
+  jumpToBlock(blockId: string): boolean;
   completeBlock(): boolean;
   applyRoomVariablePatch(patch: Record<string, any>): boolean;
 };

@@ -15,7 +15,7 @@ const DEFAULT_SLOTS = ['上午', '下午', '晚上'];
 const btnStyle = (on: boolean): React.CSSProperties => ({
   padding: '4px 8px',
   borderRadius: 6,
-  border: on ? '2px solid #FF69B4' : '1px solid #e0e0e0',
+  border: on ? '2px solid var(--clr-scene)' : '1px solid #e0e0e0',
   background: on ? '#FFF0F5' : '#fff',
   color: on ? '#E91E8A' : '#999',
   fontSize: 10,

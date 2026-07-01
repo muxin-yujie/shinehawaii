@@ -8,7 +8,6 @@ import { subscribeAutoplaySession } from './autoplay/AutoPlayPanel';
 import { stripStars } from '@shared/dialogueRuntime.js';
 import { filterVisibleElements, canNavigateRoom } from '../../../shared/roomRuntime.js';
 import { spriteHeightPx } from '@shared/stageLayout.js';
-import { BranchGraph, InlineBranchFlow } from '../components/BranchGraph';
 import { SceneBlockChip } from './scene-director/components/SceneBlockChip';
 import { RoomConditionEditor } from './scene-director/components/RoomConditionEditor';
 import { CollapsibleSection } from './scene-director/components/CollapsibleSection';
@@ -90,7 +89,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
     const els = activeBlock.elements || [];
     const ne: any = { ...emptyElement(els.length), type };
     if (type === 'choice') {
-      ne.choiceOptions = [{ id: idGen('ch'), text: '选项1', next_scene_id: '' }];
+      ne.choiceOptions = [{ id: idGen('ch'), text: '选项1' }];
       ne.choiceDotPositions = { [ne.choiceOptions[0].id]: { x: 40, y: 80 } };
     }
     actions.addElement(activeBlock.id, ne);
@@ -184,7 +183,6 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
     return () => { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
   }, [draggingSplit]);
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [showBranchGraph, setShowBranchGraph] = useState(false);
   // 左面板 & 全屏预览 — 共用 stageLayout 等比缩放
   const { ref: previewBoxRef, w: previewW, h: previewH } = useStageBox();
   // previewTransition 为手动选择器,留在组件;切场动画引擎已迁到 useSceneTransition(调用点在 sceneBlocks 定义之后)
@@ -281,23 +279,6 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // ====== 全景分叉图 Overlay ======
-  if (showBranchGraph) {
-    return (
-      <BranchGraph
-        sceneBlocks={sceneBlocks}
-        activeSceneId={activeSceneId}
-        darkTheme={darkTheme}
-        onSelectBlock={(id: string) => { setActiveSceneId(id); setEditingElemId(null); }}
-        onUpdateBranches={(blockId: string, branches: any) => {
-          if (!selectedScene) return;
-          const updated = sceneBlocks.map(b => b.id === blockId ? { ...b, branches } : b);
-          updateScene({ ...selectedScene, sceneBlocks: updated });
-        }}
-        onClose={() => setShowBranchGraph(false)}
-      />
-    );
-  }
 
   if (showFullPreview) {
     return ( <FullPreview dl={dl} previewBlockIdx={previewBlockIdx} setPreviewBlockIdx={setPreviewBlockIdx} previewElemIdx={previewElemIdx} setPreviewElemIdx={setPreviewElemIdx} currentStateIdx={currentStateIdx} turnCount={turnCount} aiNarration={aiNarration} setAiNarration={setAiNarration} visibleByBlock={visibleByBlock} setShowFullPreview={setShowFullPreview} fullPreviewAdvance={fullPreviewAdvance} handleTurnComplete={handleTurnComplete} handlePhraseDone={handlePhraseDone} characters={characters} assets={assets} events={events} dictionary={dictionary} locations={locations} selectedScene={selectedScene} sceneBlocks={sceneBlocks} /> );
@@ -381,11 +362,11 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                   onClick={e => { e.stopPropagation(); setSelectedChar(cid); }}
                   onMouseDown={e => { e.preventDefault(); setDraggingChar(cid); setSelectedChar(cid); setDraftCharPos(charPos); dragRef.current = { x: e.clientX, y: e.clientY, sx: pos.s }; }}
                   style={{ position:'absolute', left:`${pos.x}%`, top:`${pos.y}%`, transform:`translate(-50%,-50%)`, cursor: isDragging?'grabbing':'grab', userSelect:'none', zIndex: isSelected||isDragging?10:1 }}>
-                  <img src={ca.url} style={{ height: `${spriteHeightPx(previewW, pos.s)}px`, width: 'auto', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,.5))', outline: isSelected ? '2px dashed #FF69B4' : 'none', outlineOffset: 2 }} draggable={false} />
+                  <img src={ca.url} style={{ height: `${spriteHeightPx(previewW, pos.s)}px`, width: 'auto', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,.5))', outline: isSelected ? '2px dashed var(--clr-scene)' : 'none', outlineOffset: 2 }} draggable={false} />
                   {isSelected && (
                     <div style={{ position:'absolute', inset: -4, pointerEvents:'none' }}>
                       <div onMouseDown={e => { e.stopPropagation(); e.preventDefault(); setResizingChar(cid); setDraftCharPos(charPos); dragRef.current = { x: e.clientX, y: e.clientY, sx: pos.s }; }}
-                        style={{ position:'absolute',left:-12,top:-12,width:24,height:24,background:'#fff',border:'2px solid #FF69B4',borderRadius:'50%',cursor:'nwse-resize',pointerEvents:'auto' }} />
+                        style={{ position:'absolute',left:-12,top:-12,width:24,height:24,background:'#fff',border:'2px solid var(--clr-scene)',borderRadius:'50%',cursor:'nwse-resize',pointerEvents:'auto' }} />
                       <button onClick={e => { e.stopPropagation(); if(!activeBlock)return; const effectivePos = draftCharPos || charPos; const np={...effectivePos}; delete np[cid]; setDraftCharPos(null); updateSceneBlock({...activeBlock, charPositions:np, characterAssetIds:chars.filter(id=>id!==cid)}); setSelectedChar(null); }}
                         style={{ position:'absolute',right:-8,top:-8,width:20,height:20,borderRadius:'50%',border:0,background:'#E53935',color:'#fff',fontSize:12,cursor:'pointer',pointerEvents:'auto',display:'flex',alignItems:'center',justifyContent:'center' }}>×</button>
                     </div>
@@ -400,7 +381,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                 const dots = el.choiceDotPositions || {};
                 const dp = dots[ch.id] || { x: 30 + ci * 18, y: 80 };
                 return (
-                  <div key={ch.id} title={`${ci+1}. ${ch.text}${(ch as any).next_scene_id?' → '+(ch as any).next_scene_id:''}`}
+                  <div key={ch.id} title={`${ci+1}. ${ch.text}`}
                     onMouseDown={e => {
                       e.stopPropagation(); e.preventDefault();
                       const onMove = (ev: MouseEvent) => {
@@ -440,7 +421,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                 <span style={{fontSize:20}}>{REWARD_TYPES.find(r=>r.type===editingElem.rewardType)?.icon||'🎀'}</span>
                 <div>
                   <div style={{fontSize:9,color:'#E891A0',fontWeight:600,letterSpacing:'.5px'}}>获得{editingElem.rewardType}</div>
-                  <div style={{fontSize:13,fontWeight:600,color:'#BE185D'}}>{editingElem.rewardName||'？？？'}</div>
+                  <div style={{fontSize:13,fontWeight:600,color:'var(--clr-scene-deep)'}}>{editingElem.rewardName||'？？？'}</div>
                 </div>
               </div>
             )}
@@ -453,7 +434,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
         {!showFullPreview && <div
           onMouseDown={e => { e.preventDefault(); setDraggingSplit('mid'); splitRef.current = { startX: e.clientX, startWidth: midWidth }; }}
           style={{ width: 6, flexShrink: 0, cursor: 'col-resize', background: 'transparent', transition: 'background .15s', zIndex: 10 }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#FF69B4')}
+          onMouseEnter={e => (e.currentTarget.style.background = 'var(--clr-scene)')}
           onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
         />}
 
@@ -462,10 +443,6 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
           <div style={{ padding: '10px 14px', background: '#fff', borderBottom: '1px solid #eee', display: 'flex', alignItems: 'center', gap: 8 }}>
             <button className="btn btn-ghost btn-sm" onClick={() => { setSelectedEventId(null); setActiveSceneId(null); setEditingElemId(null); dl.reset(); }}>←</button>
             <span style={{ fontWeight: 700, fontSize: 13, flex: 1 }}>{scene.name}</span>
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowBranchGraph(true)}
-              style={{ background: 'linear-gradient(135deg,#FFB347,#FF8C00)',border:'none',color:'#fff',marginRight:4 }}>
-              🎲 分叉图
-            </button>
             <button className="btn btn-pri btn-sm" onClick={() => {
               if (!sceneBlocks.length) return;
               const idx = sceneBlocks.findIndex(b => b.id === activeSceneId);
@@ -485,20 +462,20 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
           {workspaceView.kind === 'positionStates' ? <PositionStatesWorkspace workspaceView={workspaceView} />
           : workspaceView.kind === 'variantContent' ? <VariantContentWorkspace workspaceView={workspaceView} />
           : workspaceView.kind === 'roomMap' ? <RoomMapWorkspace workspaceView={workspaceView} />
-          : <MainFlowWorkspace onShowBranchGraph={() => setShowBranchGraph(true)} />
+          : <MainFlowWorkspace />
           }
 
           {/* Room 列表 */}
           <div style={{ padding:'6px 14px',borderTop:'1px dashed #86EFAC' }}>
             <div style={{ display:'flex',alignItems:'center',gap:4,marginBottom:4 }}>
               {(()=>{const unlinked=(selectedScene?.rooms||[]).filter(r=>!(selectedScene?.mainFlowNodes||[]).some((n:any)=>n.kind==='room'&&n.roomId===r.id));return(<>
-              <span style={{ fontSize:9,fontWeight:600,color:'#16A34A',flex:1 }}>🏠 Room{unlinked.length>0?<span style={{color:'#E8913A',fontSize:7,marginLeft:4}}>（{unlinked.length}未加入）</span>:''}</span>
+              <span style={{ fontSize:9,fontWeight:600,color:'var(--clr-room)',flex:1 }}>🏠 Room{unlinked.length>0?<span style={{color:'var(--clr-branch)',fontSize:7,marginLeft:4}}>（{unlinked.length}未加入）</span>:''}</span>
               </>);})()}
               <button onClick={() => {
                 const rs = [...(selectedScene?.rooms||[]), { id: idGen('room'), name: '新 Room' }];
                 updateScene({...scene, rooms: rs});
                 setSelectedRoomId(rs[rs.length-1].id);
-              }} style={{ border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px' }}>+</button>
+              }} style={{ border:'1px dashed var(--clr-room-border)',background:'#fff',color:'var(--clr-room)',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px' }}>+</button>
             </div>
             {(selectedScene?.rooms || []).map(room => {
               const inFlow = (selectedScene?.mainFlowNodes||[]).some((n:any)=>n.kind==='room'&&n.roomId===room.id);
@@ -516,7 +493,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     const fid=idGen('mf');
                     const ns=[...(selectedScene?.mainFlowNodes||[]) as any[],{id:fid,kind:'room',roomId:room.id}];
                     updateScene({...scene,mainFlowNodes:ns.map((n:any,i:number)=>({...n,nextNodeId:ns[i+1]?.id}))});
-                  }} style={{border:'1px solid #FCD34D',background:'#FEF3C7',color:'#92400E',fontSize:7,borderRadius:4,cursor:'pointer',padding:'1px 4px',whiteSpace:'nowrap'}}>加入流程</button>
+                  }} style={{border:'1px solid var(--clr-branch-border)',background:'var(--clr-branch-bg)',color:'var(--clr-branch-deep)',fontSize:7,borderRadius:4,cursor:'pointer',padding:'1px 4px',whiteSpace:'nowrap'}}>加入流程</button>
                 )}
               </div>
             );})}
@@ -541,7 +518,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     return (
                       <div key={el.id} onClick={() => setEditingElemId(el.id)} style={{
                         padding: 8, marginBottom: 4, borderRadius: 8, cursor: 'pointer',
-                        border: editingElemId === el.id ? '2px solid #FF69B4' : '1px solid #e0e0e0',
+                        border: editingElemId === el.id ? '2px solid var(--clr-scene)' : '1px solid #e0e0e0',
                         background: editingElemId === el.id ? '#FFF0F5' : '#fff',
                         display: 'flex', alignItems: 'center', gap: 6,
                       }}>
@@ -572,7 +549,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
         {!showFullPreview && <div
           onMouseDown={e => { e.preventDefault(); setDraggingSplit('right'); splitRef.current = { startX: e.clientX, startWidth: rightWidth }; }}
           style={{ width: 6, flexShrink: 0, cursor: 'col-resize', background: 'transparent', transition: 'background .15s', zIndex: 10 }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#FF69B4')}
+          onMouseEnter={e => (e.currentTarget.style.background = 'var(--clr-scene)')}
           onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
         />}
 
@@ -596,7 +573,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                     style={{ border: 0, background: 'none', cursor: 'pointer', fontSize: 14, color: '#999' }}>✕</button>
                 </div>
                 {ca && <div style={{ textAlign: 'center', marginBottom: 10 }}>
-                  <img src={ca.url} style={{ maxWidth: '100%', maxHeight: 120, borderRadius: 8, border: '2px solid #FF69B4' }} alt="" />
+                  <img src={ca.url} style={{ maxWidth: '100%', maxHeight: 120, borderRadius: 8, border: '2px solid var(--clr-scene)' }} alt="" />
                   <div style={{ fontSize: 10, color: '#999', marginTop: 4 }}>{ca.name}</div>
                 </div>}
                 <div className="fg"><label>水平 X: {pos.x.toFixed(1)}%</label>
@@ -657,7 +634,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                 const p = v ? (selectedScene?.positions||[]).find(x=>x.id===v.positionId) : null;
                 const r = p ? (selectedScene?.rooms||[]).find(x=>x.id===p.roomId) : null;
                 return (
-                  <div style={{fontSize:9,color:'#7C3AED',marginBottom:8,padding:'4px 8px',background:'#F8F6FF',borderRadius:4}}>
+                  <div style={{fontSize:9,color:'var(--clr-pos)',marginBottom:8,padding:'4px 8px',background:'var(--clr-pos-bg)',borderRadius:4}}>
                     🏠 {r?.name||'?'} › 📍 {p?.name||'?'} › 🔄 {v?.name||'?'}
                   </div>
                 );
@@ -693,7 +670,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                   {(activeBlock.sfxAssetIds || []).map((sid, i) => {
                     const a = sfxAssets.find(x => x.id === sid);
                     return (
-                      <span key={i} style={{fontSize:10,background:'#FFF0F5',padding:'2px 6px',borderRadius:99,display:'inline-flex',alignItems:'center',gap:4}}>
+                      <span key={i} style={{fontSize:10,background:'var(--clr-scene-bg)',padding:'2px 6px',borderRadius:99,display:'inline-flex',alignItems:'center',gap:4}}>
                         {a?.name || sid}
                         <button onClick={() => updateSceneBlock({...activeBlock, sfxAssetIds: (activeBlock.sfxAssetIds||[]).filter(x => x !== sid)})}
                           style={{border:0,background:'none',color:'#999',cursor:'pointer',fontSize:10}}>×</button>
@@ -722,23 +699,22 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
               {(
                 <div style={{ marginTop:12,paddingTop:10,borderTop:'1px solid #eee', opacity: activeBlock.positionVariantId ? 1 : 0.55 }}>
                   <div style={{display:'flex',alignItems:'center',gap:6}}>
-                    <label style={{fontSize:10,fontWeight:600,color:'#7C3AED'}}>🔄 Block 完成后</label>
-                    {!activeBlock.positionVariantId && <span style={{fontSize:8,color:'#92400E',background:'#FEF3C7',padding:'1px 6px',borderRadius:4,fontWeight:600}}>Compat · Legacy</span>}
+                    <label style={{fontSize:10,fontWeight:600,color:'var(--clr-pos)'}}>🔄 Block 完成后</label>
+                    {!activeBlock.positionVariantId && <span style={{fontSize:8,color:'var(--clr-branch-deep)',background:'var(--clr-branch-bg)',padding:'1px 6px',borderRadius:4,fontWeight:600}}>Compat · Legacy</span>}
                   </div>
                   <select value={activeBlock.completionAction?.type||''} onChange={e=>{
                     const t=e.target.value;
-                    const action:any = t==='hold'?{type:'hold'}:t==='next_block'?{type:'next_block',targetBlockId:''}:t==='choice_branch'?{type:'choice_branch',targetBlockId:''}:t==='random_branch'?{type:'random_branch',targetBlockId:''}:t==='return_position'?{type:'return_position'}:t==='leave_room'?{type:'leave_room'}:undefined;
+                    const action:any = t==='hold'?{type:'hold'}:t==='next_block'?{type:'next_block',targetBlockId:''}:t==='random_branch'?{type:'random_branch',targetBlockId:''}:t==='return_position'?{type:'return_position'}:t==='leave_room'?{type:'leave_room'}:undefined;
                     updateSceneBlock({...activeBlock, completionAction:action});
                   }} style={{width:'100%',marginTop:4,padding:'4px',fontSize:10,border:'1px solid #e0e0e0',borderRadius:4}}>
                     <option value="">— 默认（停留）—</option>
                     <option value="hold">停留</option>
                     <option value="next_block">进入同 Position 另一个 Block</option>
-                    <option value="choice_branch">选项出口（跨 Position 可）</option>
                     <option value="random_branch">随机分支出口（跨 Position 可）</option>
                     <option value="return_position">返回 Position（重选 Variant）</option>
                     <option value="leave_room">离开 Room</option>
                   </select>
-                  {(activeBlock.completionAction?.type==='next_block'||activeBlock.completionAction?.type==='choice_branch'||activeBlock.completionAction?.type==='random_branch') && (
+                  {(activeBlock.completionAction?.type==='next_block'||activeBlock.completionAction?.type==='random_branch') && (
                     <select value={(activeBlock.completionAction as any).targetBlockId||''} onChange={e=>{
                       const t = activeBlock.completionAction!.type;
                       updateSceneBlock({...activeBlock, completionAction:{type:t, targetBlockId:e.target.value} as any});
@@ -771,8 +747,8 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
               {/* ── EventVariables ── */}
               {/* ── Room 设置 ── */}
               {selectedRoom && (
-                <div style={{ marginBottom:8,padding:8,background:'#F0FDF4',border:'1px solid #86EFAC',borderRadius:8 }}>
-                  <div style={{ fontSize:10,fontWeight:700,color:'#16A34A',marginBottom:6 }}>🏠 Room 设置</div>
+                <div style={{ marginBottom:8,padding:8,background:'var(--clr-room-bg)',border:'1px solid var(--clr-room-border)',borderRadius:8 }}>
+                  <div style={{ fontSize:10,fontWeight:700,color:'var(--clr-room)',marginBottom:6 }}>🏠 Room 设置</div>
                   <div className="fg">
                     <label>名称</label>
                     <input value={selectedRoom.name} onChange={e => {
@@ -818,10 +794,10 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                         ):(
                           <input value={String(v.initialValue)} onChange={e=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).map((x:any,i:number)=>i===vi?{...x,initialValue:e.target.value}:x)}:r);updateScene({...scene,rooms:rs});}} style={{width:70,fontSize:9}} />
                         )}
-                        <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).filter((_:any,i:number)=>i!==vi)}:r);updateScene({...scene,rooms:rs});}} style={{border:'none',background:'none',color:'#E53E3E',cursor:'pointer',fontSize:9}}>✕</button>
+                        <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:(r.variableDefinitions||[]).filter((_:any,i:number)=>i!==vi)}:r);updateScene({...scene,rooms:rs});}} style={{border:'none',background:'none',color:'var(--clr-danger)',cursor:'pointer',fontSize:9}}>✕</button>
                       </div>
                     ))}
-                    <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:[...(r.variableDefinitions||[]),{key:'',type:'boolean' as const,initialValue:false as any}]}:r);updateScene({...scene,rooms:rs});}} style={{padding:'2px 8px',fontSize:9,borderRadius:4,border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',cursor:'pointer'}}>+ 变量</button>
+                    <button onClick={()=>{const rs=(selectedScene?.rooms||[]).map(r=>r.id===selectedRoom.id?{...r,variableDefinitions:[...(r.variableDefinitions||[]),{key:'',type:'boolean' as const,initialValue:false as any}]}:r);updateScene({...scene,rooms:rs});}} style={{padding:'2px 8px',fontSize:9,borderRadius:4,border:'1px dashed var(--clr-room-border)',background:'#fff',color:'var(--clr-room)',cursor:'pointer'}}>+ 变量</button>
                   </div>
                   {/* Position 列表 */}
                   <div style={{ marginTop:8,paddingTop:6,borderTop:'1px solid #BBF7D0' }}>
@@ -834,7 +810,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                         const vs = [...(selectedScene?.variants||[]), { id:varId, positionId:posId, name:'默认', isDefault:true, entryBlockId:'' }];
                         updateScene({...scene, positions:ps, variants:vs});
                         setSelectedPositionId(posId);
-                      }} style={{ border:'1px dashed #86EFAC',background:'#fff',color:'#16A34A',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px' }}>+位置</button>
+                      }} style={{ border:'1px dashed var(--clr-room-border)',background:'#fff',color:'var(--clr-room)',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px' }}>+位置</button>
                     </div>
                     {(selectedScene?.positions||[]).filter(p=>p.roomId===selectedRoom.id).map(p=>(
                       <div key={p.id} onClick={()=>{setSelectedPositionId(p.id);setSelectedVariantId(null);}}
@@ -868,8 +844,8 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
               )}
               {/* ── Position 设置 ── */}
               {selectedPos && (
-                <div style={{ marginBottom:8,padding:8,background:'#F8F6FF',border:'1px solid #DDD6FE',borderRadius:8 }}>
-                  <div style={{ fontSize:10,fontWeight:700,color:'#7C3AED',marginBottom:6,display:'flex',alignItems:'center',gap:4 }}>
+                <div style={{ marginBottom:8,padding:8,background:'var(--clr-pos-bg)',border:'1px solid var(--clr-pos-border)',borderRadius:8 }}>
+                  <div style={{ fontSize:10,fontWeight:700,color:'var(--clr-pos)',marginBottom:6,display:'flex',alignItems:'center',gap:4 }}>
                     <span style={{flex:1}}>📍 Position 设置</span>
                   </div>
                   <div className="fg"><label>名称</label><input value={selectedPos.name} onChange={e=>{const ps=(selectedScene?.positions||[]).map(p=>p.id===selectedPos.id?{...p,name:e.target.value}:p);updateScene({...scene,positions:ps});}} /></div>
@@ -892,12 +868,12 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                   {/* Variant 列表 */}
                   <div style={{marginTop:8,paddingTop:6,borderTop:'1px solid #DDD6FE'}}>
                     <div style={{display:'flex',alignItems:'center',gap:4,marginBottom:4}}>
-                      <span style={{fontSize:9,fontWeight:600,color:'#7C3AED',flex:1}}>🔄 Variant（状态）</span>
+                      <span style={{fontSize:9,fontWeight:600,color:'var(--clr-pos)',flex:1}}>🔄 Variant（状态）</span>
                       <button onClick={()=>{
                         const varId = idGen('var');
                         const vs = [...(selectedScene?.variants||[]), { id:varId, positionId:selectedPos.id, name:'新状态', isDefault:false, entryBlockId:'' }];
                         updateScene({...scene, variants:vs});
-                      }} style={{border:'1px dashed #DDD6FE',background:'#fff',color:'#7C3AED',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px'}}>+状态</button>
+                      }} style={{border:'1px dashed var(--clr-pos-border)',background:'#fff',color:'var(--clr-pos)',fontSize:8,borderRadius:4,cursor:'pointer',padding:'1px 6px'}}>+状态</button>
                     </div>
                     {(selectedScene?.variants||[]).filter(v=>v.positionId===selectedPos.id).map((v,i,arr)=>{
                       const isDefault = v.isDefault;
@@ -922,12 +898,12 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                               const bs=(selectedScene?.sceneBlocks||[]).filter(b=>b.positionVariantId!==v.id);
                               updateScene({...scene,variants:vs,sceneBlocks:bs});
                               if(selectedVariantId===v.id) setSelectedVariantId(null);
-                            }} style={{border:'none',background:'none',fontSize:9,color:'#E53E3E',cursor:'pointer'}}>✕</button>
+                            }} style={{border:'none',background:'none',fontSize:9,color:'var(--clr-danger)',cursor:'pointer'}}>✕</button>
                           </div>
                           {!isDefault && (
                             (v.conditions||[]).length>0
                               ? <div style={{fontSize:7,color:'#999',marginTop:2}}>{(v.conditions||[]).map((c:any)=>`${c.key} ${c.operator} ${c.value}`).join(' AND ')}</div>
-                              : <div style={{fontSize:7,color:'#E53E3E',marginTop:2}}>⚠ 无条件 — 运行时会跳过此状态</div>
+                              : <div style={{fontSize:7,color:'var(--clr-danger)',marginTop:2}}>⚠ 无条件 — 运行时会跳过此状态</div>
                           )}
                           {blocks.length>0 && <div style={{fontSize:7,color:'#999',marginTop:1}}>
                             {blocks.map((b:any)=><div key={b.id} onClick={()=>{setActiveSceneId(b.id);setEditingElemId(null);}}
@@ -964,7 +940,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                             updateScene({...scene, variants:vs, sceneBlocks:[...(selectedScene?.sceneBlocks||[]), eb]});
                           }
                           setActiveSceneId(eid); setEditingElemId(null);
-                        }} style={{marginTop:4,width:'100%',padding:'4px',borderRadius:4,border:'1px solid #7C3AED',background:'#F8F6FF',color:'#7C3AED',fontSize:9,cursor:'pointer',fontWeight:600}}>
+                        }} style={{marginTop:4,width:'100%',padding:'4px',borderRadius:4,border:'1px solid #7C3AED',background:'var(--clr-pos-bg)',color:'var(--clr-pos)',fontSize:9,cursor:'pointer',fontWeight:600}}>
                           📝 {v.entryBlockId?'编辑入口 Block':'创建入口 Block'}
                         </button>
                       </div>
@@ -1056,7 +1032,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                 }
                 if (!warnings.length) return null;
                 return (
-                  <div style={{ marginTop: 8, padding: 6, background: '#FFF5F5', border: '1px solid #FED7D7', borderRadius: 6 }}>
+                  <div style={{ marginTop: 8, padding: 6, background: 'var(--clr-danger-bg)', border: '1px solid var(--clr-danger-border)', borderRadius: 6 }}>
                     <div style={{ fontSize: 10, fontWeight: 600, color: '#C53030', marginBottom: 4 }}>⚠️ 校验警告</div>
                     {warnings.map((w, i) => <div key={i} style={{ fontSize: 9, color: '#E53E3E', marginBottom: 2 }}>• {w}</div>)}
                   </div>
@@ -1164,7 +1140,7 @@ const SceneDirectorInner = React.memo<Props>(({ scenes, onChange, events, assets
                         <input value={rule.clueLineEn ?? rule.successLineEn ?? ''} onChange={e => { const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, clueLineEn: e.target.value, successLineEn: e.target.value }; updateScene({ ...scene, actionRules: rs }); }} placeholder="EN clue line…" style={{ width: '100%', padding: '3px 6px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, marginTop: 2 }} />
                         <input value={rule.clueLineZh ?? rule.successLineZh ?? ''} onChange={e => { const rs = [...(scene.actionRules || [])]; rs[ri] = { ...rule, clueLineZh: e.target.value, successLineZh: e.target.value }; updateScene({ ...scene, actionRules: rs }); }} placeholder="ZH clue line…" style={{ width: '100%', padding: '3px 6px', fontSize: 9, border: '1px solid #e0e0e0', borderRadius: 4, marginTop: 2 }} />
                       </div>
-                      <button onClick={() => { const rs = [...(scene.actionRules || [])]; rs.splice(ri, 1); updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '4px', fontSize: 9, borderRadius: 4, border: '1px solid #FECACA', background: '#FFF5F5', color: '#E53E3E', cursor: 'pointer', marginTop: 4, width: '100%' }}>🗑 删除规则</button>
+                      <button onClick={() => { const rs = [...(scene.actionRules || [])]; rs.splice(ri, 1); updateScene({ ...scene, actionRules: rs }); }} style={{ padding: '4px', fontSize: 9, borderRadius: 4, border: '1px solid #FECACA', background: 'var(--clr-danger-bg)', color: '#E53E3E', cursor: 'pointer', marginTop: 4, width: '100%' }}>🗑 删除规则</button>
                     </div>
                   ))
                 )}

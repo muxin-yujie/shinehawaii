@@ -39,7 +39,7 @@ export const VariantContentWorkspace: React.FC<{
               steps.push(cur); visited.add(cur.id); iterGuard++;
               // 沿 completionAction 继续
               const ca = cur.completionAction as any;
-              if (ca?.targetBlockId && (ca.type === 'next_block' || ca.type === 'choice_branch' || ca.type === 'random_branch')) {
+              if (ca?.targetBlockId && (ca.type === 'next_block' || ca.type === 'random_branch')) {
                 const tid = ca.targetBlockId;
                 if (tid === cur.id) { badSteps.push({block:cur,reason:'自引用'}); continue; }
                 const next = vBlocks.find((b:any)=>b.id===tid);
@@ -50,7 +50,7 @@ export const VariantContentWorkspace: React.FC<{
               // 也沿 choiceOptions 和 branches 的目标继续（不标 orphan）
               for (const el of (cur.elements||[])) {
                 if (el.type==='choice') for (const opt of (el.choiceOptions||[])) {
-                  if ((opt as any).next_scene_id) { const t = vBlocks.find((b:any)=>b.id===(opt as any).next_scene_id||b.scene_id===(opt as any).next_scene_id); if(t) queue.push(t); }
+                  if ((opt as any).target?.kind === 'block') { const t = vBlocks.find((b:any)=>b.id===(opt as any).target.blockId); if(t) queue.push(t); }
                 }
               }
               if ((cur.branches||[]).length>0) for (const br of cur.branches) {

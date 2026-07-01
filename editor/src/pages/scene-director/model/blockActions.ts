@@ -165,10 +165,15 @@ export function deleteBlockAndReconnect(scene: ScenePrompt, blockId: string): Sc
       let elModified = false;
       const cleanedElements = (block.elements || []).map(el => {
         if (el.type === 'choice' && (el.choiceOptions || []).length > 0) {
-          const filtered = el.choiceOptions.filter((opt: any) => opt.next_scene_id !== blockId);
-          if (filtered.length !== (el.choiceOptions || []).length) {
+          const nextOptions = el.choiceOptions.map((opt: any) => {
+            if (opt?.target?.kind === 'block' && opt.target.blockId === blockId) {
+              return { ...opt, target: undefined };
+            }
+            return opt;
+          });
+          if (JSON.stringify(nextOptions) !== JSON.stringify(el.choiceOptions || [])) {
             elModified = true;
-            return { ...el, choiceOptions: filtered };
+            return { ...el, choiceOptions: nextOptions };
           }
         }
         return el;

@@ -702,6 +702,59 @@
       ],
       "sceneBlocks": [
         {
+          "id": "scn_mr23j4cw",
+          "scene_id": "",
+          "scene_name": "",
+          "order": 0,
+          "backgroundAssetId": "asset_mpl51ctg",
+          "musicAssetId": "__default__",
+          "sfxAssetIds": [],
+          "location": "",
+          "timeOfDay": "",
+          "weather": "",
+          "mood": "",
+          "characterAssetIds": [],
+          "charPositions": {},
+          "transition": "none",
+          "elements": [
+            {
+              "id": "elem_mr23j4d1",
+              "element_id": "",
+              "element_name": "",
+              "type": "narration",
+              "order": 0,
+              "next_element_id": "",
+              "ai_prompt": "",
+              "speakerId": "",
+              "generateMode": "preset",
+              "textEn": "",
+              "textZh": "",
+              "goal": "",
+              "mood": "",
+              "allowed_topics": [],
+              "forbidden_topics": [],
+              "firstLineEn": "",
+              "firstLineZh": "",
+              "min_turns": 0,
+              "max_turns": 0,
+              "completion_condition": "",
+              "stop_keywords": [],
+              "states": [],
+              "example_dialogue": "",
+              "choiceOptions": [],
+              "choiceDotPositions": {},
+              "rewardType": "纪念品",
+              "rewardName": "",
+              "rewardDesc": "",
+              "rewardIcon": "",
+              "rewardAssetId": "",
+              "routeAction": "next_event",
+              "targetEventId": ""
+            }
+          ],
+          "branches": []
+        },
+        {
           "id": "scn_mquiteoo",
           "scene_id": "",
           "scene_name": "行李转盘 · 新状态 · 起始内容",
@@ -725,7 +778,13 @@
       "positions": [],
       "variants": [],
       "connections": [],
-      "mainFlowNodes": [],
+      "mainFlowNodes": [
+        {
+          "id": "mf_mr23j4cx",
+          "kind": "block",
+          "blockId": "scn_mr23j4cw"
+        }
+      ],
       "schemaVersion": 3
     },
     {

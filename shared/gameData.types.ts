@@ -279,7 +279,7 @@ export interface SceneElement {
   states: CharacterState[]; // 此节点的对话状态机
 
   // choice
-  choiceOptions: { id: string; text: string }[];
+  choiceOptions: SceneChoiceOption[];
   choiceDotPositions: Record<string, { x: number; y: number }>; // 粉点在预览图上的位置
   choiceMode?: "branch" | "menu"; // branch=剧情路线分支, menu=局部互动菜单（默认 branch）
 
@@ -315,13 +315,22 @@ export interface SceneBlockBranch {
   weight: number;
 }
 
+export type SceneChoiceTarget =
+  | { kind: "block"; blockId: string }
+  | { kind: "room"; roomId: string };
+
+export interface SceneChoiceOption {
+  id: string;
+  text: string;
+  target?: SceneChoiceTarget;
+}
+
 // ═══════════ Room 系统类型（schemaVersion >= 2）══════════
 
 /** Block 完成动作 — 可扩展的 tagged union */
 export type BlockCompletionAction =
   | { type: "hold" }
   | { type: "next_block"; targetBlockId: string }
-  | { type: "choice_branch"; targetBlockId: string }
   | { type: "random_branch"; targetBlockId: string }
   | { type: "return_position" }
   | { type: "leave_room" };
@@ -353,26 +362,10 @@ export interface SceneBlock {
   completionAction?: BlockCompletionAction;
 }
 
-/** choice 分支项 — choice_branch 节点的一个选项分支 */
-export interface ChoiceBranchItem {
-  id: string;
-  optionId: string;     // 引用 choice 元素的 choiceOptions[].id，文本从元素取
-  targetNodeId: string; // 跳到哪个 mainFlowNode
-}
-
-/** random 分支项 — random_branch 节点的一个随机分支 */
-export interface RandomBranchItem {
-  id: string;
-  weight: number;
-  targetNodeId: string;
-}
-
 /** 主流程节点 — 分叉图中的一颗棋子 */
 export type MainFlowNode =
   | { id: string; kind: "block"; blockId: string; nextNodeId?: string }
-  | { id: string; kind: "room"; roomId: string; nextNodeId?: string }
-  | { id: string; kind: "choice_branch"; sourceBlockId: string; sourceElementId: string; branches: ChoiceBranchItem[]; nextNodeId?: string }
-  | { id: string; kind: "random_branch"; branches: RandomBranchItem[]; nextNodeId?: string };
+  | { id: string; kind: "room"; roomId: string; nextNodeId?: string };
 
 /** Room 定义 */
 export interface RoomDefinition {

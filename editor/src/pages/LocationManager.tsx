@@ -162,7 +162,7 @@ export const LocationManager = React.memo<Props>(({
       const childPoints = points.filter(p => p.zoneId === z.id);
       return (
         <PropertyPanel title={`${z.emoji||'📂'} ${z.name}`}>
-          <div className="fg"><label>所属一级地点</label><input value={parent?.name || ''} readOnly style={{ background: '#FFF0F5' }} /></div>
+          <div className="fg"><label>所属一级地点</label><input value={parent?.name || ''} readOnly style={{ background: 'var(--clr-scene-bg)' }} /></div>
           <div className="fg"><label>ID</label><input value={z.id} onChange={e => updateZone({ ...z, id: e.target.value })} /></div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 60px',gap:'0 8px'}}>
             <div className="fg"><label>名称</label><input value={z.name} onChange={e => updateZone({ ...z, name: e.target.value })} /></div>
@@ -192,7 +192,7 @@ export const LocationManager = React.memo<Props>(({
       const area = zone ? areas.find(a => a.id === zone.areaId) : null;
       return (
         <PropertyPanel title={`${p.emoji||'📍'} ${p.name}`}>
-          <div className="fg"><label>路径</label><input value={`${area?.name || '?'} > ${zone?.name || '?'}`} readOnly style={{ background: '#FFF0F5', fontSize: 10 }} /></div>
+          <div className="fg"><label>路径</label><input value={`${area?.name || '?'} > ${zone?.name || '?'}`} readOnly style={{ background: 'var(--clr-scene-bg)', fontSize: 10 }} /></div>
           <div className="fg"><label>ID</label><input value={p.id} onChange={e => updatePoint({ ...p, id: e.target.value })} /></div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 60px',gap:'0 8px'}}>
             <div className="fg"><label>名称</label><input value={p.name} onChange={e => updatePoint({ ...p, name: e.target.value })} /></div>

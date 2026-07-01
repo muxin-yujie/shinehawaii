@@ -62,7 +62,7 @@ const NodeChip: React.FC<{
       display: 'inline-flex', alignItems: 'center', gap: 4,
       padding: '3px 8px', borderRadius: 6, fontSize: 11,
       background: editing ? '#fff' : '#f5f5f5',
-      border: editing ? '1px solid #FF69B4' : '1px solid #e0e0e0',
+      border: editing ? '1px solid var(--clr-scene)' : '1px solid #e0e0e0',
       cursor: 'pointer',
     }}
     onClick={() => setEditing(!editing)}>

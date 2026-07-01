@@ -440,7 +440,7 @@ export const EditorApp: React.FC = () => {
                             </p>
                           )}
                           {s.aiPrompt && (
-                            <p style={{ fontSize: 10, color: '#7C3AED', background: '#F5F3FF', padding: '4px 8px', borderRadius: 4, marginBottom: 4 }}>
+                            <p style={{ fontSize: 10, color: 'var(--clr-pos)', background: '#F5F3FF', padding: '4px 8px', borderRadius: 4, marginBottom: 4 }}>
                               🤖 {s.aiPrompt.slice(0, 100)}{s.aiPrompt.length > 100 ? '…' : ''}
                             </p>
                           )}
@@ -461,7 +461,7 @@ export const EditorApp: React.FC = () => {
                         <div style={{ textAlign: 'center', padding: '6px 0', color: 'var(--pink)', fontSize: 18 }}>↓</div>
                       )}
                       {s.defaultNextSceneId && next && !arr.includes(next) && (
-                        <div style={{ textAlign: 'center', padding: '6px 0', color: '#7C3AED', fontSize: 13 }}>
+                        <div style={{ textAlign: 'center', padding: '6px 0', color: 'var(--clr-pos)', fontSize: 13 }}>
                           → 下一事件场景：{next.name}
                         </div>
                       )}

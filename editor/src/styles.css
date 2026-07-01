@@ -11,6 +11,26 @@
   --muted: #C71585;
   --shadow: 0 2px 8px rgba(255, 182, 193, 0.10);
   --radius: 12px;
+
+  /* 语义颜色：编辑器功能色 */
+  --clr-scene: #FF69B4;        /* 主流程/场景 — 粉 */
+  --clr-scene-bg: #FFF0F5;
+  --clr-scene-deep: #BE185D;
+  --clr-scene-border: #F3D4E8;
+  --clr-room: #16A34A;        /* Room — 绿 */
+  --clr-room-bg: #F0FDF4;
+  --clr-room-border: #86EFAC;
+  --clr-room-deep: #166534;
+  --clr-branch: #E8913A;      /* 分支/随机 — 琥珀 */
+  --clr-branch-bg: #FEF3C7;
+  --clr-branch-border: #FCD34D;
+  --clr-branch-deep: #92400E;
+  --clr-pos: #7C3AED;         /* Position/Variant/变量 — 紫 */
+  --clr-pos-bg: #F8F6FF;
+  --clr-pos-border: #DDD6FE;
+  --clr-danger: #E53E3E;      /* 删除/危险 — 红 */
+  --clr-danger-bg: #FFF5F5;
+  --clr-danger-border: #FECACA;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }

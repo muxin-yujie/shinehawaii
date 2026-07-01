@@ -1,17 +1,23 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { createDialogueRuntime, splitDialogueText, stripStars } from '@shared/dialogueRuntime.js';
+import { createDialogueRuntime, splitDialogueText } from '@shared/dialogueRuntime.js';
 import { fitStageBox, spriteHeightPx } from '@shared/stageLayout.js';
-import { buildVisibleElementMap, refilterElements, canNavigateRoom, filterVisibleElements } from '../../../shared/roomRuntime.js';
+import { refilterElements, canNavigateRoom, filterVisibleElements } from '../../../shared/roomRuntime.js';
 import { createSceneFlowRuntime, applyDialogueVariablePatch } from '../../../shared/sceneFlowRuntime.js';
 import { resolveAssetUrl } from '../data/game-loader';
 import { collectWordsFromText } from '../state/game-state';
-import { resolveChoiceCompatibility } from '../state/choiceFlow';
 import {
-  getBlockStartGlobalIndexBySceneId,
   isLastElementOfBlock,
 } from '../state/nonRoomNavigation';
-import { resolveNonRoomExit } from '../state/nonRoomFlow';
+
+import { acquireBlocksAndElements, findEntryNode } from '../state/sceneInit';
+import { resolveBlockExit, resolveMainFlowNext, computeGlobalIndex } from '../state/sceneProgression';
+import { buildEventEndPayload } from '../state/eventExit';
+import { buildCharPortraits, computeCharDiff } from '../state/portraits';
+import { useBGM } from '../hooks/useBGM';
+import { useTTS } from '../hooks/useTTS';
+import { useChatHistory } from '../hooks/useChatHistory';
+import { useSTT } from '../hooks/useSTT';
 import { DictionaryOverlay } from '../ui/DictionaryOverlay';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { SceneHud } from './SceneHud';
@@ -20,17 +26,6 @@ import { SceneRightRail } from './SceneRightRail';
 import { DialogueTextbox } from './DialogueTextbox';
 import type { GameData, SceneBlock, SceneElement, Character, EventEndResult, DictionaryEntry } from '../data/types';
 import type { GameEvent, ScenePrompt } from '../data/types';
-
-// ─── Build character portrait list from a SceneBlock ───
-function buildCharPortraits(block: SceneBlock, assets: any[]): Array<{cid:string; url:string; x:number; y:number; s:number; entering:boolean; exiting:boolean}> {
-  const ids = block.characterAssetIds || [];
-  const pos = block.charPositions || {};
-  return ids.map(cid => {
-    const asset = assets.find(a => a.id === cid);
-    const p = pos[cid] || { x: 50, y: 65, s: 1 };
-    return { cid, url: asset?.url || '', x: p.x, y: p.y, s: p.s, entering: false, exiting: false };
-  }).filter(c => c.url);
-}
 
 // ─── Transport: call AI server ───
 declare const __SERVER_URL__: string;
@@ -87,7 +82,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   // Dictionary and history panels
   const [showDictPanel, setShowDictPanel] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [chatLog, setChatLog] = useState<{label: string; en: string; zh: string; timestamp: number}[]>([]);
+  // chatLog — 由 useChatHistory hook 管理
   const dict = gameData.dictionary || [];
 
   // Settings
@@ -117,7 +112,8 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   };
   const elementsRef = useRef<any[]>([]);
   const elemIdxRef = useRef(0);
-  const blocksRef = useRef<SceneBlock[]>([]);
+  const blocksRef = useRef<SceneBlock[]>([]);    // allBlocks — room 查找用
+  const mainBlocksRef = useRef<SceneBlock[]>([]); // mainBlocks — 非 room 元素推进用（索引与 blockForElem 对齐）
   const blockForElementRef = useRef<number[]>([]);
   const turnCountRef = useRef(0);
   const stateIdxRef = useRef(0);
@@ -129,54 +125,14 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   // Collected reward ids for this event.
   const collectedRewardsRef = useRef<string[]>([]);
   const jumpCountRef = useRef(0);  // Prevent infinite loops from legacy scene jumps.
-  const pendingChoiceRef = useRef<any>(null);  // Round 2: 待处理的 choice_branch 数据
-  // BGM
-  const bgmRef = useRef<HTMLAudioElement | null>(null);
-  const bgmSrcRef = useRef('');
-  // TTS speech audio
-  const speechRef = useRef<HTMLAudioElement | null>(null);
-  const lastSpokenRef = useRef('');
-  // STT voice input
-  const [listening, setListening] = useState(false);
-  const sttRef = useRef<any>(null);
-
-  async function toggleSTT() {
-    if (listening) {
-      sttRef.current?.stopContinuousRecognitionAsync?.();
-      setListening(false);
-      return;
-    }
-    try {
-      const tokenRes = await fetch(`${SERVER}/api/stt/token`);
-      if (!tokenRes.ok) throw new Error(`token ${tokenRes.status}`);
-      const { token, region } = await tokenRes.json();
-      const SpeechSDK = (window as any).SpeechSDK;
-      if (!SpeechSDK) { alert('Speech SDK not loaded'); return; }
-      const cfg = SpeechSDK.SpeechConfig.fromAuthorizationToken(token, region);
-      cfg.speechRecognitionLanguage = 'en-US';
-      const recognizer = new SpeechSDK.SpeechRecognizer(cfg, SpeechSDK.AudioConfig.fromDefaultMicrophoneInput());
-      sttRef.current = recognizer;
-
-      recognizer.recognizing = (_s: any, e: any) => {
-        if (e.result.text) setInput(e.result.text);
-      };
-      recognizer.recognized = (_s: any, e: any) => {
-        if (e.result.text) { setInput(e.result.text); handleSendWithText(e.result.text); }
-        setListening(false);
-        recognizer.close();
-        sttRef.current = null;
-      };
-      recognizer.canceled = () => { setListening(false); sttRef.current = null; };
-      recognizer.sessionStopped = () => { setListening(false); sttRef.current = null; };
-
-      await recognizer.startContinuousRecognitionAsync();
-      setListening(true);
-    } catch (err: any) {
-      console.warn('STT failed:', err.message);
-      alert('Microphone permission denied or speech recognition failed to start.');
-      setListening(false);
-    }
-  }
+  // BGM — 由 useBGM hook 管理
+  // TTS — 由 useTTS hook 管理
+  // STT voice input — hook 封装 Azure Speech SDK 全生命周期
+  const { listening, toggleSTT } = useSTT({
+    serverUrl: SERVER,
+    onRecognized: (text: string) => handleSendWithText(text),
+    onInterimText: (text: string) => setInput(text),
+  });
 
   async function handleSendWithText(text: string) {
     if (!text.trim()) return;
@@ -197,46 +153,8 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
 
   useEffect(() => { document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light'); }, [dark]);
 
-  // Record dialogue lines into chat history, merging consecutive lines from the same speaker.
-  const recordedRef = useRef(0);
-  const getLabel = (lineType: string) => {
-    const el = elementsRef.current[elemIdxRef.current];
-    if (lineType === 'player') return '\u{1F4AC} Player';
-    if (lineType === 'npc') {
-      if (el?.speakerId) {
-        const ch = gameData.characters.find((c: Character) => c.id === el.speakerId);
-        if (ch) return `${ch.emoji || ''} ${ch.name}`.trim();
-      }
-      return 'NPC';
-    }
-    if (lineType === 'narration') return 'Narration';
-    if (lineType === 'monologue') return 'Monologue';
-    if (lineType === 'system') return 'System';
-    return lineType;
-  };
-  useEffect(() => {
-    const q = dq.queue || [];
-    if (q.length <= recordedRef.current) return;
-    const newLines: {label: string; en: string; zh: string; timestamp: number}[] = [];
-    for (let i = recordedRef.current; i < q.length; i++) {
-      const item = q[i];
-      if (!item || !item.en || !item.en.trim() || item.type === 'npc_action') continue;
-      if (item.en === '...') continue;
-      const label = getLabel(item.type);
-      const en = item.en || '';
-      const zh = item.zh || '';
-      // Merge with the previous line if the speaker is the same.
-      const last = newLines[newLines.length - 1];
-      if (last && last.label === label) {
-        last.en += ' ' + en;
-        last.zh += zh ? ' ' + zh : '';
-      } else {
-        newLines.push({ label, en, zh, timestamp: Date.now() });
-      }
-    }
-    recordedRef.current = q.length;
-    if (newLines.length > 0) setChatLog(prev => [...prev, ...newLines]);
-  }, [dq.queue.length, dq.idx]);
+  // ─── 对话历史重置令牌 — 每次进入新对话元素时 +1 ───
+  const [chatResetToken, setChatResetToken] = useState(0);
 
   const getMergedActiveVariables = (snapshot: any = flowSnapshotRef.current) => (
     snapshot?.currentRoomId
@@ -271,26 +189,17 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     const charIds = el?.characterAssetIds || block.characterAssetIds;
     const effectiveBlock = charIds !== block.characterAssetIds ? { ...block, characterAssetIds: charIds } : block;
     const newChars = buildCharPortraits(effectiveBlock, gameData.assets || []);
-    const newIds = new Set(newChars.map(c => c.cid));
-    const prevIds = prevCharsRef.current;
-    const merged = newChars.map(c => ({ ...c, entering: !prevIds.has(c.cid), exiting: false }));
-    const exiting = [...prevIds].filter(id => !newIds.has(id));
-    if (exiting.length > 0) {
-      const oldChars = charPortraits.filter(c => exiting.includes(c.cid)).map(c => ({ ...c, exiting: true }));
-      for (const ec of oldChars) {
-        if (!merged.find(m => m.cid === ec.cid)) merged.push(ec);
-      }
-    }
+    const { portraits: merged, newCharIds: newIds } = computeCharDiff(newChars, prevCharsRef.current, charPortraits);
     prevCharsRef.current = newIds;
     setCharPortraits(merged);
   };
 
-  const enterElement = (el: any) => {
-    if (!el) return;
+  /** 分发元素内容到 dialogue runtime — enterElement 与 Room useEffect 共用。返回 true 表示已处理。 */
+  function dispatchElementContent(el: any): boolean {
     if (el.type === 'dialogue') {
       stateIdxRef.current = 0;
       turnCountRef.current = 0;
-      recordedRef.current = 0;
+      setChatResetToken(t => t + 1);
       pendingEndRef.current = false;
       nonDialogueRef.current = false;
       rtRef.current?.reset();
@@ -299,7 +208,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
         () => { pendingEndRef.current = true; },
         () => { stateIdxRef.current++; },
       );
-      return;
+      return true;
     }
 
     if (el.type === 'narration' || el.type === 'monologue' || el.type === 'system') {
@@ -310,21 +219,28 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
         ? parts.map((p: any) => ({ type: 'narration' as const, en: p.en, zh: p.zh }))
         : [{ type: 'narration' as const, en: el.textEn || '', zh: el.textZh || '' }];
       rtRef.current?.show(items);
-      return;
-    }
-
-    if (el.type === 'reward') {
-      if (el.rewardAssetId) collectedRewardsRef.current.push(el.rewardAssetId);
-      pendingEndRef.current = false;
-      nonDialogueRef.current = true;
-      rtRef.current?.show([{ type: 'narration' as const, en: `获得 ${el.rewardName || 'Reward'}`, zh: `获得 ${el.rewardName || '奖励'}` }]);
-      return;
+      return true;
     }
 
     if (el.type === 'choice') {
       pendingEndRef.current = false;
       nonDialogueRef.current = true;
       rtRef.current?.show([{ type: 'narration' as const, en: '', zh: '' }]);
+      return true;
+    }
+
+    return false;
+  }
+
+  const enterElement = (el: any) => {
+    if (!el) return;
+    if (dispatchElementContent(el)) return;
+
+    if (el.type === 'reward') {
+      if (el.rewardAssetId) collectedRewardsRef.current.push(el.rewardAssetId);
+      pendingEndRef.current = false;
+      nonDialogueRef.current = true;
+      rtRef.current?.show([{ type: 'narration' as const, en: `获得 ${el.rewardName || 'Reward'}`, zh: `获得 ${el.rewardName || '奖励'}` }]);
       return;
     }
 
@@ -355,106 +271,26 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       return true;
     }
 
-    const curBlock = curBlockIdx >= 0 ? blocksRef.current[curBlockIdx] : null;
-    const mainFlowNodes = scenePrompt?.mainFlowNodes || [];
-
-    // 找当前 block 在 mainFlowNodes 中的位置，取下一个节点判定出口类型
-    const curNodeIdx = mainFlowNodes.findIndex((n: any) => n.kind === 'block' && n.blockId === curBlock?.id);
-    const nextNode = curNodeIdx >= 0 ? mainFlowNodes[curNodeIdx + 1] : undefined;
-
-    const resolvedExit = resolveNonRoomExit({
-      isBlockEnd: true,
-      mainFlowNode: nextNode || null,
-    });
-
-    if (resolvedExit.kind === 'await_choice') {
-      // 找到 sourceBlock 里的 choice 元素，存 pending 数据并跳转到该元素
-      const srcBlock = blocksRef.current.find((b: any) => b.id === resolvedExit.sourceBlockId);
-      const srcEl = srcBlock?.elements?.find((e: any) => e.id === resolvedExit.sourceElementId);
-      if (srcEl?.choiceOptions && nextNode?.kind === 'choice_branch') {
-        pendingChoiceRef.current = {
-          element: srcEl,
-          branches: (nextNode as any).branches || [],
-          mainFlowNodeId: nextNode.id,
-        };
-        // 跳转到 choice 元素的全局位置，让粉点渲染出来
-        let globalIdx = 0;
-        for (let bi = 0; bi < blocksRef.current.length; bi++) {
-          if (blocksRef.current[bi].id === resolvedExit.sourceBlockId) {
-            const elIdx = (blocksRef.current[bi].elements || []).findIndex((e: any) => e.id === resolvedExit.sourceElementId);
-            if (elIdx >= 0) { globalIdx += elIdx; advanceToElement(globalIdx); return true; }
-          }
-          globalIdx += (blocksRef.current[bi]?.elements || []).length;
-        }
-      }
-    }
-
-    if (resolvedExit.kind === 'random_jump') {
-      // targetBlockId 是 mainFlowNode ID，需找到对应 block
-      const targetBlock = mainFlowNodes.find((n: any) => n.id === resolvedExit.targetBlockId);
-      if (targetBlock?.kind === 'block') {
-        const globalIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, targetBlock.blockId);
-        if (globalIdx !== null) {
-          advanceToElement(globalIdx);
-          return true;
-        }
-      }
-    }
-
-    if (resolvedExit.kind === 'finish_block') {
-      finishBlock(curBlockIdx);
-      return true;
-    }
-
-    if (resolvedExit.kind === 'advance_linear') {
-      advanceToElement(fallbackLinearIndex);
-      return true;
-    }
-
-    return false;
+    finishBlock(curBlockIdx);
+    return true;
   };
 
-  // ─── BGM resolution: scan from block 0 to the current block ───
-  const musicAssets = (gameData.assets || []).filter((a: any) => a.type === 'music' && a.url);
-  const resolveBgmUrl = (): string => {
-    const blocks = blocksRef.current;
-    let current = '';
-    const bi = blockForElementRef.current[elemIdxRef.current] ?? -1;
-    console.log('[ScenePlayer] resolveBgm: elemIdx=', elemIdxRef.current, 'blockIdx=', bi, 'totalBlocks=', blocks.length, 'musicAssets=', musicAssets.length);
-    for (let i = 0; i <= bi && i < blocks.length; i++) {
-      const bm = blocks[i]?.musicAssetId;
-      console.log('[ScenePlayer]   block', i, 'musicAssetId:', bm);
-      if (bm === '__none__') { current = ''; }
-      else if (bm === '__default__' || bm === '' || !bm) { /* keep */ }
-      else { current = musicAssets.find((a: any) => a.id === bm)?.url || ''; }
-    }
-    console.log('[ScenePlayer]   resolved:', current ? current.slice(-40) : '(silence)');
-    return current;
-  };
-  const bgmUrl = resolveBgmUrl();
+  /** 非 Room 模式下检测 block 是否结束，结束则触发 exit；未结束则线性前进。返回 true 表示已处理。 */
+  function tryAdvancePastBlockEnd(): boolean {
+    if (!pendingEndRef.current || flowSnapshot?.currentRoomId) return false;
+    pendingEndRef.current = false;
+    const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
+    const resolvedIsBlockEnd = isLastElementOfBlock(
+      blockForElementRef.current,
+      elementsRef.current.length,
+      elemIdxRef.current,
+      curBlockIdx
+    );
+    return resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1);
+  }
 
-  useEffect(() => {
-    if (!bgmUrl) {
-      if (bgmRef.current) { bgmRef.current.pause(); bgmRef.current = null; bgmSrcRef.current = ''; }
-      return;
-    }
-    if (bgmUrl !== bgmSrcRef.current) {
-      if (!bgmRef.current) bgmRef.current = new Audio();
-      bgmRef.current.src = bgmUrl;
-      bgmRef.current.loop = true;
-      bgmRef.current.play().catch(() => {});
-      bgmSrcRef.current = bgmUrl;
-    }
-    if (bgmRef.current) bgmRef.current.volume = volumes.musicVol / 100;
-  }, [bgmUrl, volumes.musicVol]);
-
-  // Stop BGM on unmount.
-  useEffect(() => () => { if (bgmRef.current) { bgmRef.current.pause(); bgmRef.current = null; } }, []);
-
-  // React to speech volume changes.
-  useEffect(() => {
-    if (speechRef.current) speechRef.current.volume = volumes.speechVol / 100;
-  }, [volumes.speechVol]);
+  // ─── BGM — hook 自动扫描 block 链、播放、切换、卸载清理 ───
+  useBGM(gameData, blocksRef.current, blockForElementRef.current, elemIdxRef.current, volumes.musicVol);
 
   useEffect(() => {
     const el = sceneRef.current;
@@ -477,58 +313,13 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     return () => cancelAnimationFrame(frame);
   }, [charPortraits]);
 
-  // ─── TTS: auto-play NPC speech ───
-  useEffect(() => {
-    const line = dq.line;
-    if (!line || line.type !== 'npc' || !line.en || dq.loading) return;
-    const ttsText = line.tts_text || line.en;
-    const text = stripStars(ttsText).trim();
-    if (!text || text === lastSpokenRef.current) return;
-    lastSpokenRef.current = text;
-
-    // stop previous
-    if (speechRef.current) { speechRef.current.pause(); speechRef.current = null; }
-
-    const el = elementsRef.current[elemIdxRef.current];
-    const npc = el?.speakerId ? (gameData.characters || []).find((c: any) => c.id === el.speakerId) : null;
-    const voice = npc?.voice || (npc?.gender === 'male' ? 'en-US-Jimmie:DragonHDFlashLatestNeural' : 'en-US-Tiana:DragonHDFlashLatestNeural');
-    const mood = line.mood || 'friendly';
-    console.log(`[TTS:${mood}]`, stripStars(line.en || '').slice(0, 60));
-
-    fetch(`${SERVER}/api/tts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, voice, mood }),
-    }).then(r => {
-      if (!r.ok) throw new Error(`TTS ${r.status}`);
-      return r.blob();
-    }).then(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = new Audio(url);
-      a.volume = volumes.speechVol / 100;
-      a.onended = () => URL.revokeObjectURL(url);
-      speechRef.current = a;
-      a.play().catch(() => {});
-    }).catch(err => {
-      console.warn('[ScenePlayer] TTS failed:', err.message);
-    });
-  }, [dq, gameData]);
-
   // ─── Init: build flat main-flow element list ───
   useEffect(() => {
-    // Main-flow blocks only; exclude room-internal blocks.
-    const allBlocks = scenePrompt.sceneBlocks || [];
-    const mainBlocks = allBlocks.filter((b: any) => !b.positionVariantId).sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
+    const { allBlocks, mainBlocks, elements, blockForElem, initVars } = acquireBlocksAndElements(scenePrompt);
     blocksRef.current = allBlocks;
-
-    // Build the visible element list and global block mapping for main-flow blocks.
-    const initVars: Record<string, boolean | string | number> = {};
-    (scenePrompt.eventVariables || []).forEach((v: any) => { initVars[v.key] = v.initialValue; });
-    const initState = { variables: initVars };
-    const built = buildVisibleElementMap(mainBlocks, initState);
-
-    elementsRef.current = built.elems;
-    blockForElementRef.current = built.blockForElem;
+    mainBlocksRef.current = mainBlocks;
+    elementsRef.current = elements;
+    blockForElementRef.current = blockForElem;
     elemIdxRef.current = 0;
     stateIdxRef.current = 0;
     turnCountRef.current = 0;
@@ -540,71 +331,53 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     const firstBlock = mainBlocks[0];
     if (firstBlock) {
       const bg = resolveAssetUrl(gameData, firstBlock.backgroundAssetId);
-      console.log('[ScenePlayer] bg assetId:', firstBlock.backgroundAssetId, 'url:', (bg||'').slice(0,80));
       if (bg) setBgUrl(bg);
       const chars = buildCharPortraits(firstBlock, gameData.assets || []);
       prevCharsRef.current = new Set(chars.map(c => c.cid));
       setCharPortraits(chars);
     }
     setSceneIdx(1);
-    setSceneTotal(built.elems.length);
+    setSceneTotal(elements.length);
 
-    // Create dialogue runtime.
-    const chars = gameData.characters || [];
-    rtRef.current = createDialogueRuntime({
-      transport: postToServer,
-      sceneContext: scenePrompt.aiContext || scenePrompt.aiPrompt || '',
-      characters: chars,
-      onChange: () => {
-        const rt = rtRef.current;
-        if (!rt) return;
-        const s = rt.getState();
-        setDq(s);
-        if (nonDialogueRef.current && !s.loading && !s.line) {
-          nonDialogueRef.current = false;
-          if (flowSnapshotRef.current?.currentRoomId) {
-            const currentBlockId = flowSnapshotRef.current.currentBlockId;
-            const block = blocksRef.current.find((b: any) => b.id === currentBlockId);
-            const roomActiveVars = {
-              ...eventRuntimeRef.current.variables,
-              ...(flowSnapshotRef.current.roomVariables || {}),
-            };
-            const visibleEls = filterVisibleElements(block?.elements || [], { variables: roomActiveVars });
-            if (roomElemIdxRef.current + 1 < visibleEls.length) {
-              roomElemIdxRef.current++;
-              setFlowSnapshot((snap: any) => snap ? { ...snap } : snap);
-            } else {
-              flowRef.current?.completeBlock();
-              refreshFlow();
+    // ── 回调：dialogue runtime 状态变更 ──
+    const onDialogueChange = () => {
+      const rt = rtRef.current;
+      if (!rt) return;
+      const s = rt.getState();
+      setDq(s);
+      if (nonDialogueRef.current && !s.loading && !s.line) {
+        nonDialogueRef.current = false;
+        if (flowSnapshotRef.current?.currentRoomId) {
+          const currentBlockId = flowSnapshotRef.current.currentBlockId;
+          const block = blocksRef.current.find((b: any) => b.id === currentBlockId);
+          const roomActiveVars = {
+            ...eventRuntimeRef.current.variables,
+            ...(flowSnapshotRef.current.roomVariables || {}),
+          };
+          const visibleEls = filterVisibleElements(block?.elements || [], { variables: roomActiveVars });
+          if (roomElemIdxRef.current + 1 < visibleEls.length) {
+            roomElemIdxRef.current++;
+            setFlowSnapshot((snap: any) => snap ? { ...snap } : snap);
+          } else {
+            flowRef.current?.completeBlock();
+            refreshFlow();
+          }
+          return;
         }
-        return;
+        // Non-room：非对话内容播完 — 推进或结束 block
+        const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
+        const resolvedIsBlockEnd = isLastElementOfBlock(
+          blockForElementRef.current, elementsRef.current.length, elemIdxRef.current, curBlockIdx
+        );
+        resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1);
       }
-      // Non-dialogue content finished; either advance inside the block or complete the block.
-      const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
-      const curElement = elementsRef.current[elemIdxRef.current];
-      const resolvedIsBlockEnd = isLastElementOfBlock(
-        blockForElementRef.current,
-        elementsRef.current.length,
-        elemIdxRef.current,
-        curBlockIdx
-      );
-      if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
-        return;
-      }
-        }
-      },
-    });
+    };
 
-    // Initialize event runtime state for action rules.
-    const initEventState = { variables: initVars, triggeredActionIds: [] };
-    eventRuntimeRef.current = initEventState;
-    (rtRef.current as any).setEventState(scenePrompt.actionRules || [], initEventState);
-    (rtRef.current as any).setOnEventStateChange((newState: any) => {
+    // ── 回调：event state 变更 → 重过滤可见元素 ──
+    const onEventStateChange = (newState: any) => {
       eventRuntimeRef.current = newState;
-      // Refilter visible elements after variable changes while preserving the current element by id.
       const currentElemId = elementsRef.current[elemIdxRef.current]?.id || null;
       const currentBlockIdx = blockForElementRef.current[elemIdxRef.current] ?? -1;
-      // In rooms, merge roomVariables over eventVariables for visibility checks.
       const roomVars = flowSnapshotRef.current?.roomVariables || {};
       const mergedState = flowSnapshotRef.current?.currentRoomId
         ? { variables: { ...newState.variables, ...roomVars } }
@@ -613,31 +386,21 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       elementsRef.current = rebuilt.elems;
       blockForElementRef.current = rebuilt.blockForElem;
       elemIdxRef.current = rebuilt.newIdx;
-    });
-    // Create scene flow runtime.
-    flowRef.current = createSceneFlowRuntime({
-      blocks: scenePrompt.sceneBlocks || [],
-      rooms: scenePrompt.rooms || [],
-      positions: scenePrompt.positions || [],
-      variants: scenePrompt.variants || [],
-      connections: (scenePrompt.connections || []) as any[],
-      mainFlowNodes: (scenePrompt.mainFlowNodes || []) as any[],
-      onRoomCompleted: (result: any) => {
-        console.log('[ScenePlayer] room_completed:', result);
-        roomElemIdxRef.current = 0;
-        pendingEndRef.current = false;
-        const roomNode = (scenePrompt.mainFlowNodes || []).find(
-          (n: any) => n.kind === 'room' && n.roomId === result.roomId
-        );
-        if (roomNode?.id) advanceMainFlow(roomNode.id);
-        else endEvent();
-      },
-      onStateChanged: () => { refreshFlow(); },
-    });
-    setFlowSnapshot(flowRef.current.getState()); // Initialize flow snapshot.
+    };
 
-    (rtRef.current as any).setOnActionApplied((result: any) => {
-      // Apply variable patches emitted by dialogue actions.
+    // ── 回调：room 完成 → 回主流程 ──
+    const onRoomCompleted = (result: any) => {
+      roomElemIdxRef.current = 0;
+      pendingEndRef.current = false;
+      const roomNode = (scenePrompt.mainFlowNodes || []).find(
+        (n: any) => n.kind === 'room' && n.roomId === result.roomId
+      );
+      if (roomNode?.id) advanceMainFlow(roomNode.id);
+      else endEvent();
+    };
+
+    // ── 回调：dialogue action 生效 → 写入变量 patch + 刷新 ──
+    const onActionApplied = (result: any) => {
       applyDialogueVariablePatch({
         roomVariablePatch: result?.roomVariablePatch,
         eventVariablePatch: result?.eventVariablePatch,
@@ -652,22 +415,48 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
         const targetIdx = blocksRef.current.findIndex(b => b.scene_id === result.unlockSceneId);
         if (targetIdx >= 0) console.log('[ScenePlayer] unlock_scene:', result.unlockSceneId);
       }
+    };
+
+    // ── 组装：创建 dialogue runtime ──
+    rtRef.current = createDialogueRuntime({
+      transport: postToServer,
+      sceneContext: scenePrompt.aiContext || scenePrompt.aiPrompt || '',
+      characters: gameData.characters || [],
+      onChange: onDialogueChange,
     });
 
-    setChatLog([]);
-    recordedRef.current = 0;
+    // ── 组装：初始化 event state ──
+    const initEventState = { variables: initVars, triggeredActionIds: [] };
+    eventRuntimeRef.current = initEventState;
+    (rtRef.current as any).setEventState(scenePrompt.actionRules || [], initEventState);
+    (rtRef.current as any).setOnEventStateChange(onEventStateChange);
+
+    // ── 组装：创建 scene flow runtime ──
+    flowRef.current = createSceneFlowRuntime({
+      blocks: scenePrompt.sceneBlocks || [],
+      rooms: scenePrompt.rooms || [],
+      positions: scenePrompt.positions || [],
+      variants: scenePrompt.variants || [],
+      connections: (scenePrompt.connections || []) as any[],
+      mainFlowNodes: (scenePrompt.mainFlowNodes || []) as any[],
+      onRoomCompleted,
+      onStateChanged: () => { refreshFlow(); },
+    });
+    setFlowSnapshot(flowRef.current.getState());
+
+    // ── 组装：绑定 action 回调 ──
+    (rtRef.current as any).setOnActionApplied(onActionApplied);
+
+    // ── 入口：找主流程入口节点并进入 ──
+    setChatResetToken(t => t + 1);
     jumpCountRef.current = 0;
-    // Find the main-flow entry node.
-    const mfn = scenePrompt.mainFlowNodes || [];
-    const refTargets = new Set(mfn.map((n:any)=>n.nextNodeId).filter(Boolean));
-    const entryNode = mfn.find((n:any)=>!refTargets.has(n.id)) || mfn[0];
+    const entryNode = findEntryNode(scenePrompt.mainFlowNodes);
     if (entryNode) {
       if (entryNode.kind === 'room') {
         flowRef.current?.enterRoom(entryNode.roomId);
         refreshFlow(true);
       } else if ((entryNode as any).kind === 'block') {
-        // Block node: convert block id to the first visible global element index.
-        const bi = blocksRef.current.findIndex((b:any)=>b.id===(entryNode as any).blockId);
+        const bi = blocksRef.current.findIndex((b: any) => b.id === (entryNode as any).blockId);
         if (bi >= 0) {
           let gi = 0;
           for (let j = 0; j < bi; j++) gi += (blocksRef.current[j]?.elements?.length || 0);
@@ -681,78 +470,32 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     }
   }, [gameData, event, scenePrompt]);
 
-  // ─── Main-flow progression after block completion ───
+  // ─── Main-flow progression: 用 resolveMainFlowNext 决策，SP 只执行副作用 ───
   function advanceMainFlow(fromNodeId: string) {
-    const mfn = scenePrompt.mainFlowNodes || [];
-    const node = mfn.find((n: any) => n.id === fromNodeId);
-    if (!node?.nextNodeId) { endEvent(); return; }
-    const next = mfn.find((n: any) => n.id === node.nextNodeId);
-    if (!next) { endEvent(); return; }
-    if (next.kind === 'room') {
-      flowRef.current?.enterRoom(next.roomId);
+    const action = resolveMainFlowNext(fromNodeId, scenePrompt.mainFlowNodes, mainBlocksRef.current);
+    if (action.kind === 'enter_room') {
+      flowRef.current?.enterRoom(action.roomId);
       refreshFlow(true);
-    } else if ((next as any).kind === 'block') {
-      const bi = blocksRef.current.findIndex((b: any) => b.id === (next as any).blockId);
-      if (bi >= 0) {
-        let gi = 0;
-        for (let j = 0; j < bi; j++) gi += (blocksRef.current[j]?.elements?.length || 0);
-        advanceToElement(gi);
-      } else {
-        endEvent();
-      }
+    } else if (action.kind === 'advance_to_block') {
+      const gi = computeGlobalIndex(mainBlocksRef.current, action.blockId);
+      if (gi != null) advanceToElement(gi);
+      else endEvent();
+    } else {
+      endEvent();
     }
   }
 
-  // ─── Block end: CA → next L1 block → endEvent ───
+  // ─── Block end: 用 resolveBlockExit 决策，SP 只执行副作用 ───
   function finishBlock(blockIdx: number) {
-    if (blockIdx < 0) { advanceToElement(elemIdxRef.current + 1); return; }
-    const block = blocksRef.current[blockIdx];
-    if (!block) { advanceToElement(elemIdxRef.current + 1); return; }
-    if (!block.positionVariantId) {
-      const l1Blocks = blocksRef.current
-        .filter((b: any) => !b.positionVariantId)
-        .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0));
-      const myIdx = l1Blocks.findIndex((b: any) => b.id === block.id);
-      const nextBlock = l1Blocks[myIdx + 1];
-      if (nextBlock) {
-        const targetIdx = blocksRef.current.findIndex((b: any) => b.id === nextBlock.id);
-        if (targetIdx >= 0) {
-          let gi = 0;
-          for (let bi = 0; bi < targetIdx; bi++) gi += (blocksRef.current[bi]?.elements?.length || 0);
-          advanceToElement(gi);
-          return;
-        }
-      }
-      const currentNode = (scenePrompt.mainFlowNodes || []).find(
-        (n: any) => n.kind === 'block' && n.blockId === block.id
-      );
-      const currentNodeId = currentNode?.id;
-      if (currentNodeId) {
-        advanceMainFlow(currentNodeId as string);
-        return;
-      }
+    const action = resolveBlockExit(blockIdx, mainBlocksRef.current, elemIdxRef.current, scenePrompt.mainFlowNodes);
+    if (action.kind === 'advance_linear') {
+      advanceToElement(action.targetIndex);
+    } else if (action.kind === 'advance_main_flow') {
+      advanceMainFlow(action.targetNodeId);
+    } else if (action.kind === 'end_event') {
       endEvent();
-      return;
     }
-
-    // Room-only: completionAction is the formal Room exit mechanism
-    const ca = block.completionAction as any;
-    if (ca) {
-      if (ca.type === 'hold') return;
-      if (ca.targetBlockId && (ca.type === 'next_block' || ca.type === 'choice_branch' || ca.type === 'random_branch')) {
-        const targetIdx = blocksRef.current.findIndex((b: any) => b.id === ca.targetBlockId);
-        if (targetIdx >= 0) {
-          let gi = 0;
-          for (let bi = 0; bi < targetIdx; bi++) gi += (blocksRef.current[bi]?.elements?.length || 0);
-          advanceToElement(gi);
-          return;
-        }
-      }
-      // return_position / leave_room → Room-only (not handled here)
-      return;
-    }
-
-    // 3. Room block no CA → stop
+    // do_nothing → 不执行任何操作
   }
 
   // ─── Advance to element ───
@@ -783,7 +526,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
 
     // Background and characters: element-level overrides win over block defaults.
     const bi = blockForElementRef.current[i];
-    const block = bi >= 0 ? blocksRef.current[bi] : null;
+    const block = bi >= 0 ? mainBlocksRef.current[bi] : null;
     if (block) {
       const bgAssetId = el.backgroundAssetId || block.backgroundAssetId;
       const bg = resolveAssetUrl(gameData, bgAssetId);
@@ -791,16 +534,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
       const charIds = el.characterAssetIds || block.characterAssetIds;
       const effectiveBlock = charIds !== block.characterAssetIds ? { ...block, characterAssetIds: charIds } : block;
       const newChars = buildCharPortraits(effectiveBlock, gameData.assets || []);
-      const newIds = new Set(newChars.map(c => c.cid));
-      const prevIds = prevCharsRef.current;
-      const merged = newChars.map(c => ({ ...c, entering: !prevIds.has(c.cid), exiting: false }));
-      const exiting = [...prevIds].filter(id => !newIds.has(id));
-      if (exiting.length > 0) {
-        const oldChars = charPortraits.filter(c => exiting.includes(c.cid)).map(c => ({ ...c, exiting: true }));
-        for (const ec of oldChars) {
-          if (!merged.find(m => m.cid === ec.cid)) merged.push(ec);
-        }
-      }
+      const { portraits: merged, newCharIds: newIds } = computeCharDiff(newChars, prevCharsRef.current, charPortraits);
       prevCharsRef.current = newIds;
       setCharPortraits(merged);
     }
@@ -809,7 +543,7 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
     if (el.type === 'dialogue') {
       stateIdxRef.current = 0;
       turnCountRef.current = 0;
-      recordedRef.current = 0;
+      setChatResetToken(t => t + 1);
       pendingEndRef.current = false;
       nonDialogueRef.current = false;
       rtRef.current?.reset();
@@ -852,18 +586,11 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
 
   // ─── End event: collect exit payload and return it ───
   function endEvent() {
-    // Find the first end_event element in the flattened element list.
-    const allElems = elementsRef.current;
-    let endEl: any = null;
-    for (const el of allElems) {
-      if (el.type === 'end_event') { endEl = el; break; }
-    }
-
-    // Event-level exit is read from the first end_event found in allElems.
-    // If routeAction is missing there, event completion defaults to return_map.
-    const route = endEl?.routeAction || 'return_map';
-    const targetEventId: string | undefined = endEl?.targetEventId || undefined;
-    const rewards = [...collectedRewardsRef.current];
+    // 用 buildEventEndPayload 收集出口数据
+    const { route, targetEventId, rewards } = buildEventEndPayload(
+      elementsRef.current,
+      collectedRewardsRef.current,
+    );
 
     nonDialogueRef.current = false;
     // Build dialogue history for the event result.
@@ -905,52 +632,31 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   }
 
   // ─── Choice select handler ───
-  function handleChoiceSelect(option: { id: string; text: string; next_scene_id?: string }) {
+  function handleChoiceSelect(option: {
+    id: string;
+    text: string;
+    target?: { kind: 'block'; blockId: string } | { kind: 'room'; roomId: string };
+  }) {
+    if (!option.target) return;
+
     if (flowSnapshot?.currentRoomId) {
-      // Room 内 choice：走现有 compat_room_interaction 路径
-      const choiceResolution = resolveChoiceCompatibility({
-        nextSceneId: option.next_scene_id || null,
-        inRoom: true,
-      });
-      if (choiceResolution.kind !== 'compat_room_interaction') {
-        advanceToElement(elemIdxRef.current + 1);
-        return;
-      }
-      const targetBlockStartIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, choiceResolution.sceneId);
-      const targetBlock = targetBlockStartIdx === null ? null : blocksRef.current[blockForElementRef.current[targetBlockStartIdx]];
-      if (targetBlock) {
-        const ok = flowRef.current?.startInteraction(targetBlock.id);
-        if (ok) { roomElemIdxRef.current = 0; refreshFlow(true); return; }
-        const curBlock = blocksRef.current.find(b => b.id === flowSnapshot.currentBlockId);
-        if (curBlock) {
-          (curBlock as any).completionAction = { type: 'choice_branch', targetBlockId: targetBlock.id };
-          flowRef.current?.completeBlock();
-          refreshFlow(true);
-        }
+      if (option.target.kind !== 'block') return;
+      const jumped = flowRef.current?.jumpToBlock(option.target.blockId);
+      if (jumped) {
+        roomElemIdxRef.current = 0;
+        refreshFlow(true);
       }
       return;
     }
 
-    // 非 Room choice：从 pendingChoiceRef 读 choice_branch 数据
-    const pending = pendingChoiceRef.current;
-    if (!pending) { advanceToElement(elemIdxRef.current + 1); return; }
-    pendingChoiceRef.current = null;
-
-    const branch = (pending.branches || []).find((b: any) => b.optionId === option.id);
-    if (!branch) { advanceToElement(elemIdxRef.current + 1); return; }
-
-    // targetNodeId → 找 mainFlowNode → 找 block → 跳转
-    const mainFlowNodes = scenePrompt?.mainFlowNodes || [];
-    const targetNode = mainFlowNodes.find((n: any) => n.id === branch.targetNodeId);
-    if (targetNode?.kind === 'block') {
-      const globalIdx = getBlockStartGlobalIndexBySceneId(blocksRef.current, targetNode.blockId);
-      if (globalIdx !== null) {
-        advanceToElement(globalIdx);
-        return;
-      }
+    if (option.target.kind === 'room') {
+      const entered = flowRef.current?.enterRoom(option.target.roomId);
+      if (entered) refreshFlow(true);
+      return;
     }
 
-    advanceToElement(elemIdxRef.current + 1);
+    const targetIndex = computeGlobalIndex(mainBlocksRef.current, option.target.blockId);
+    if (targetIndex != null) advanceToElement(targetIndex);
   }
 
   // ─── Advance sub-step ───
@@ -996,57 +702,17 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
 
     if (dq.idx + 1 < dq.queue.length) {
       rt.advance();
-      if (pendingEndRef.current && !flowSnapshot?.currentRoomId) {
-        pendingEndRef.current = false;
-        const curElement = elementsRef.current[elemIdxRef.current];
-        const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
-        const resolvedIsBlockEnd = isLastElementOfBlock(
-          blockForElementRef.current,
-          elementsRef.current.length,
-          elemIdxRef.current,
-          curBlockIdx
-        );
-        if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
-          return;
-        }
-      }
+      if (tryAdvancePastBlockEnd()) return;
       return;
     }
 
-    if (pendingEndRef.current && !flowSnapshot?.currentRoomId) {
-      pendingEndRef.current = false;
-      const curElement = elementsRef.current[elemIdxRef.current];
-      const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
-      const resolvedIsBlockEnd = isLastElementOfBlock(
-        blockForElementRef.current,
-        elementsRef.current.length,
-        elemIdxRef.current,
-        curBlockIdx
-      );
-      if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
-        return;
-      }
-
-    }
+    if (tryAdvancePastBlockEnd()) return;
     if (nonDialogueRef.current) {
       rt.advance();
       return;
     }
     rt.advance();
-    if (pendingEndRef.current && !flowSnapshot?.currentRoomId) {
-      pendingEndRef.current = false;
-      const curElement = elementsRef.current[elemIdxRef.current];
-      const curBlockIdx = blockForElementRef.current[elemIdxRef.current];
-      const resolvedIsBlockEnd = isLastElementOfBlock(
-        blockForElementRef.current,
-        elementsRef.current.length,
-        elemIdxRef.current,
-        curBlockIdx
-      );
-      if (resolveAndAdvanceNonRoomExit(curBlockIdx, resolvedIsBlockEnd, elemIdxRef.current + 1)) {
-        return;
-      }
-    }
+    if (tryAdvancePastBlockEnd()) return;
   }
 
   // Pre-compute textbox state (lifted from IIFE)
@@ -1102,43 +768,16 @@ export function ScenePlayer({ gameData, event, scenePrompt, learnedWordIds, sett
   const isPlayerTurn = currentElement?.type === 'dialogue' && !dq.loading && dq.idx >= dq.queue.length;
   const npcChar = currentElement?.speakerId ? gameData.characters.find((c: Character) => c.id === currentElement.speakerId) ?? null : null;
 
+  // ─── TTS — hook 自动检测 NPC 台词、合成语音、播放 ───
+  useTTS(dq, currentElement?.speakerId || null, gameData.characters || [], volumes.speechVol);
+  const chatLog = useChatHistory(dq, currentElement?.speakerId || null, gameData.characters || [], chatResetToken);
+
   useEffect(() => {
     if (!flowSnapshot?.currentRoomId || !flowSnapshot.currentBlockId || !currentElement) return;
     const initKey = `${flowSnapshot.currentBlockId}:${roomElemIdxRef.current}:${currentElement.id || ''}`;
     if (roomElementInitKeyRef.current === initKey) return;
     roomElementInitKeyRef.current = initKey;
-
-    if (currentElement.type === 'dialogue') {
-      stateIdxRef.current = 0;
-      turnCountRef.current = 0;
-      recordedRef.current = 0;
-      pendingEndRef.current = false;
-      nonDialogueRef.current = false;
-      rtRef.current?.reset();
-      rtRef.current?.genFirstLine(
-        currentElement,
-        () => { pendingEndRef.current = true; },
-        () => { stateIdxRef.current++; },
-      );
-      return;
-    }
-
-    if (currentElement.type === 'narration' || currentElement.type === 'monologue' || currentElement.type === 'system') {
-      pendingEndRef.current = false;
-      nonDialogueRef.current = true;
-      const parts = splitDialogueText(currentElement.textEn || '', currentElement.textZh || '');
-      const items = parts.length
-        ? parts.map((p: any) => ({ type: 'narration' as const, en: p.en, zh: p.zh }))
-        : [{ type: 'narration' as const, en: currentElement.textEn || '', zh: currentElement.textZh || '' }];
-      rtRef.current?.show(items);
-      return;
-    }
-
-    if (currentElement.type === 'choice') {
-      pendingEndRef.current = false;
-      nonDialogueRef.current = true;
-      rtRef.current?.show([{ type: 'narration' as const, en: '', zh: '' }]);
-    }
+    dispatchElementContent(currentElement);
   }, [flowSnapshot?.currentRoomId, flowSnapshot?.currentBlockId, currentElement]);
 
   return (

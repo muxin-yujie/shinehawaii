@@ -16,7 +16,7 @@ import { evaluateConditions } from './conditionEvaluator.js';
 /**
  * @param {object} cfg
  * @returns {{
- *   getState, enterRoom, enterPosition, startInteraction, navigateRoom, completeBlock, setVariable
+ *   getState, enterRoom, enterPosition, startInteraction, navigateRoom, jumpToBlock, completeBlock, setVariable
  * }}
  */
 export function createSceneFlowRuntime({
@@ -55,6 +55,18 @@ export function createSceneFlowRuntime({
     if (!block || !block.positionVariantId) return false;
     const variant = variants.find(v => v.id === block.positionVariantId);
     return variant && variant.positionId === currentPositionId;
+  }
+
+  function _jumpToBlock(blockId) {
+    const block = _findBlock(blockId);
+    if (!block || !block.positionVariantId || currentRoomId === null) return false;
+    const variant = variants.find(v => v.id === block.positionVariantId);
+    if (!variant) return false;
+    const position = _findPosition(variant.positionId);
+    if (!position || position.roomId !== currentRoomId) return false;
+    currentPositionId = position.id;
+    currentVariantId = variant.id;
+    return _enterBlock(blockId, 'interaction');
   }
 
   // ═══════════ Internal: enterBlock ═══════════
@@ -177,10 +189,9 @@ export function createSceneFlowRuntime({
         }
         return _enterBlock(action.targetBlockId, 'interaction');
       }
-      case 'choice_branch':
       case 'random_branch': {
-        // 选项 / 随机分支允许跨 Position 跳转
-        return _enterBlock(action.targetBlockId, 'interaction');
+        // 随机分支允许跨 Position 跳转，但仍必须留在当前 Room 内
+        return _jumpToBlock(action.targetBlockId);
       }
       case 'return_position': {
         // 不变量 5：重新选择 Variant
@@ -264,6 +275,7 @@ export function createSceneFlowRuntime({
     enterPosition,
     startInteraction,
     navigateRoom,
+    jumpToBlock: _jumpToBlock,
     completeBlock,
     applyRoomVariablePatch,
   };

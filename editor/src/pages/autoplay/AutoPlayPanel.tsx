@@ -190,15 +190,15 @@ export const AutoPlayPanel: React.FC<{
   const content = (
     <div style={{ border: '1px solid #E9D5FF', borderRadius: 8, background: '#FDFCFF' }}>
       <div onClick={() => setOpen(!open)}
-        style={{ padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: 11, fontWeight: 700, color: '#7C3AED' }}>
+        style={{ padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontSize: 11, fontWeight: 700, color: 'var(--clr-pos)' }}>
         <span>{open ? '▼' : '▶'}</span> 🤖 机器人试玩
         {running && (
-          <span style={{ fontSize: 9, background: '#FEF3C7', color: '#92400E', padding: '0 6px', borderRadius: 99 }}>
+          <span style={{ fontSize: 9, background: 'var(--clr-branch-bg)', color: 'var(--clr-branch-deep)', padding: '0 6px', borderRadius: 99 }}>
             ⏳ 运行中
           </span>
         )}
         {results.length > 0 && (
-          <span style={{ fontSize: 9, background: '#EDE9FE', padding: '0 6px', borderRadius: 99 }}>
+          <span style={{ fontSize: 9, background: 'var(--clr-pos-bg)', padding: '0 6px', borderRadius: 99 }}>
             {results.filter(isFullClear).length}/{results.length} 全通
           </span>
         )}
@@ -255,7 +255,7 @@ export const AutoPlayPanel: React.FC<{
 
           {/* 后台提示 */}
           {running && !open && (
-            <div style={{ fontSize: 10, color: '#92400E', background: '#FEF3C7', padding: '4px 8px', borderRadius: 4, marginBottom: 4 }}>
+            <div style={{ fontSize: 10, color: 'var(--clr-branch-deep)', background: 'var(--clr-branch-bg)', padding: '4px 8px', borderRadius: 4, marginBottom: 4 }}>
               ⏳ 后台运行中 — {status}
             </div>
           )}
@@ -263,7 +263,7 @@ export const AutoPlayPanel: React.FC<{
           {/* 实时滚动 */}
           {running && (
             <div style={{ marginBottom: 8 }}>
-              <div style={{ fontSize: 10, color: '#7C3AED', fontWeight: 600, marginBottom: 3 }}>⏳ {status}</div>
+              <div style={{ fontSize: 10, color: 'var(--clr-pos)', fontWeight: 600, marginBottom: 3 }}>⏳ {status}</div>
               <div style={{ background: '#1E1B2E', borderRadius: 6, padding: 8, fontSize: 9.5, fontFamily: 'ui-monospace, monospace', color: '#D4CCF0', lineHeight: 1.6, maxHeight: 120, overflowY: 'auto' }}>
                 {liveLines.length ? liveLines.map((l, i) => <div key={i}>{l}</div>) : '连接中…'}
               </div>
@@ -294,10 +294,10 @@ export const AutoPlayPanel: React.FC<{
 
               {/* 汇总 */}
               <div style={{ background: '#F8FAFC', borderRadius: 6, padding: 8, marginBottom: 6, fontSize: 10, display: 'flex', gap: 20 }}>
-                <div><span style={{ color: '#999' }}>全通</span> <b style={{ color: '#16A34A' }}>{results.filter(isFullClear).length}/{results.length}</b></div>
+                <div><span style={{ color: '#999' }}>全通</span> <b style={{ color: 'var(--clr-room)' }}>{results.filter(isFullClear).length}/{results.length}</b></div>
                 <div><span style={{ color: '#999' }}>均轮数</span> <b>{results.length ? (results.reduce((a, r) => a + r.turns.length, 0) / results.length).toFixed(1) : '—'}</b></div>
                 <div><span style={{ color: '#999' }}>异常</span> <b style={{ color: results.filter(r => r.endReason === 'error').length ? '#DC2626' : '#bbb' }}>{results.filter(r => r.endReason === 'error').length || '0'}</b></div>
-                {keyTurns.length > 0 && <div><span style={{ color: '#999' }}>关键句</span> <b style={{ color: '#7C3AED' }}>{phraseDoneTurns.length}/{keyTurns.length}</b></div>}
+                {keyTurns.length > 0 && <div><span style={{ color: '#999' }}>关键句</span> <b style={{ color: 'var(--clr-pos)' }}>{phraseDoneTurns.length}/{keyTurns.length}</b></div>}
               </div>
 
               {/* 逐局回放 */}

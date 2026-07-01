@@ -476,7 +476,7 @@ export const DictionaryPage: React.FC<Props> = ({ data, onChange }) => {
                 placeholder="搜索词条…" style={{ padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 8, fontSize: 12, width: 140 }} />
               {aiProgress ? (
                 <span style={{ fontSize:11, color:'#FF69B4', display:'inline-flex',alignItems:'center',gap:6 }}>
-                  <span style={{ display:'inline-block',width:16,height:16,borderRadius:'50%',border:'2px solid #FF69B4',borderTopColor:'transparent',animation:'spin .6s linear infinite' }} />
+                  <span style={{ display:'inline-block',width:16,height:16,borderRadius:'50%',border:'2px solid var(--clr-scene)',borderTopColor:'transparent',animation:'spin .6s linear infinite' }} />
                   处理中… {aiProgress.done}/{aiProgress.total}
                   <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
                 </span>
@@ -684,7 +684,7 @@ export const DictionaryPage: React.FC<Props> = ({ data, onChange }) => {
                       {e.type === 'culture' ? '🌺 文化词' : '📖 旅途词汇'}
                     </span>
                     {e.category && (
-                      <span className="dict-card-badge" style={{ background:'#FFF0F5', color:'#BE185D', fontWeight:500 }}>
+                      <span className="dict-card-badge" style={{ background:'var(--clr-scene-bg)', color:'var(--clr-scene-deep)', fontWeight:500 }}>
                         {(DICT_CATEGORIES.find(c => c.value === e.category))?.icon || '📖'} {e.category}
                       </span>
                     )}

@@ -4,10 +4,6 @@ type SceneTargetLike = {
   elements?: Array<unknown>;
 };
 
-type NextSceneElementLike = {
-  next_scene_id?: string;
-};
-
 export function getBlockStartGlobalIndexBySceneId(
   blocks: SceneTargetLike[],
   sceneId?: string

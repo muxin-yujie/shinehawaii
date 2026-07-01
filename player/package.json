@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5175 && electron .\"",
     "electron:build": "vite build && electron-builder",
-    "desktop": "concurrently \"vite\" \"wait-on http://localhost:5175 && electron .\""
+    "desktop": "concurrently \"vite\" \"wait-on http://localhost:5175 && electron .\"",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "react": "^18.3.1",
